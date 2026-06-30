@@ -1,0 +1,18 @@
+{
+  "name": "hrdeck-api",
+  "version": "1.0.0",
+  "description": "Backend API for HRdeck — единая база для CRM, Recruiter и Manager Portal",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "@supabase/supabase-js": "^2.45.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "nanoid": "^5.0.7"
+  }
+}

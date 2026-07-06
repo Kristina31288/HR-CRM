@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HRdeck</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:wght@500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#F5F2EC;font-size:13px;line-height:1.55;color:#3A322B;display:flex;min-height:100vh}
+
+:root{
+  --base:#F0EBE3;--ink:#3A322B;--ink-soft:#8a7d6e;
+  --tc:#9C6B5C;--tc-l:#B58C7E;--tc-p:#D4B7A8;
+  --sg:#71765F;--sg-l:#A8AD9A;--sg-p:#C2C6B9;
+  --alert:#A06255;
+  --sd:rgba(160,148,130,.4);--sl:rgba(255,253,250,.95);
+  --sw:226px;
+}
+
+/* SIDEBAR */
+.sb{width:var(--sw);background:#3A322B;color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100}
+.sb-logo{padding:26px 22px 22px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{font-family:'Lora',serif;font-size:22px;font-weight:600;color:#fff}
+.logo span{font-style:italic;color:#D4B7A8;font-weight:500}
+.logo-sub{font-size:9px;color:rgba(255,255,255,.32);text-transform:uppercase;letter-spacing:.16em;margin-top:4px}
+.nav-sec{padding:16px 0 6px}
+.nav-lbl{font-size:8px;text-transform:uppercase;letter-spacing:.18em;color:rgba(255,255,255,.25);padding:0 18px;margin-bottom:5px}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:12.5px;color:rgba(255,255,255,.55);cursor:pointer;position:relative;transition:.15s}
+.ni::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:0;background:#D4B7A8;border-radius:0 3px 3px 0;transition:height .2s}
+.ni:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.04)}
+.ni.on{color:#fff;background:rgba(212,183,168,.1)}
+.ni.on::before{height:26px}
+.ni-ic{width:15px;text-align:center;opacity:.7;font-size:13px}
+.ni.on .ni-ic{opacity:1}
+.ni-badge{margin-left:auto;background:#B5685F;color:#fff;font-size:9px;font-weight:600;padding:1px 6px;border-radius:99px}
+.ni-badge.g{background:#9C6B5C}
+.sb-foot{margin-top:auto;padding:16px 18px;border-top:1px solid rgba(255,255,255,.07)}
+.ava{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#9C6B5C,#71765F);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff}
+
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column}
+.tb{height:58px;background:rgba(245,242,236,.9);backdrop-filter:blur(12px);border-bottom:1px solid rgba(58,50,43,.06);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:50}
+.tb-title{font-family:'Lora',serif;font-size:17px;font-weight:600}
+.tb-r{display:flex;align-items:center;gap:10px}
+.tb-date{font-size:11px;color:var(--ink-soft)}
+.btn{padding:8px 18px;font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;border:none;border-radius:99px;background:var(--base);box-shadow:4px 4px 10px var(--sd),-4px -4px 10px var(--sl);color:var(--ink)}
+.btn:hover{box-shadow:5px 5px 12px var(--sd),-5px -5px 12px var(--sl)}
+.btn-primary{background:#3A322B;color:#fff;box-shadow:none}
+.btn-primary:hover{background:#2a241f}
+.btn-sm{padding:6px 14px;font-size:11px}
+
+.pg{display:none}.pg.on{display:block}
+.cnt{padding:26px 30px}
+
+/* NEU CARDS */
+.neu{background:var(--base);border-radius:18px;padding:18px 20px;box-shadow:7px 7px 16px var(--sd),-7px -7px 16px var(--sl)}
+.neu.accent{border:1px solid rgba(178,140,128,.4)}
+.neu-inset{background:var(--base);border-radius:10px;box-shadow:inset 4px 4px 10px var(--sd),inset -4px -4px 10px var(--sl)}
+.neu-pill{background:var(--base);border-radius:99px;box-shadow:3px 3px 8px var(--sd),-3px -3px 8px var(--sl);display:inline-flex;align-items:center;padding:6px 14px;font-size:11px;font-weight:500;color:var(--ink-soft)}
+
+.mr{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:16px;margin-bottom:22px}
+.mc-num{font-family:'Lora',serif;font-size:30px;font-weight:600;color:var(--ink);line-height:1}
+.mc-unit{font-family:'Inter';font-size:14px;font-weight:300}
+.mc-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft);margin-bottom:9px;font-weight:600}
+.mc-d{font-size:10.5px;margin-top:6px}
+.bar-wrap{margin-top:10px;padding:3px 4px;border-radius:99px;box-shadow:inset 3px 3px 8px var(--sd),inset -3px -3px 8px var(--sl)}
+.bar{height:6px;border-radius:99px}
+.line{width:26px;height:2px;border-radius:2px;margin-bottom:9px;background:linear-gradient(90deg,#B58C7E,#D4B7A8)}
+.line.sg{background:linear-gradient(90deg,#C2C6B9,#A8AD9A)}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.sh h3{font-family:'Lora',serif;font-size:15px;font-weight:600}
+
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{padding:9px 12px;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.09em;font-weight:600;color:var(--ink-soft);border-bottom:1px solid rgba(58,50,43,.08)}
+td{padding:10px 12px;border-bottom:1px solid rgba(58,50,43,.05);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(58,50,43,.02)}
+
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:10px;font-weight:500}
+.p-tc{background:rgba(156,107,92,.14);color:#9C6B5C}
+.p-sg{background:rgba(113,118,95,.14);color:#71765F}
+.p-gy{background:rgba(58,50,43,.07);color:var(--ink-soft)}
+.p-rd{background:rgba(160,98,85,.16);color:#A06255}
+
+.ai{background:linear-gradient(135deg,var(--base),#F3EEE7);border-radius:16px;padding:16px 20px;box-shadow:7px 7px 16px var(--sd),-7px -7px 16px var(--sl);margin-bottom:18px;border-left:3px solid #B58C7E}
+.ai-tag{font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:#9C6B5C;font-weight:700;margin-bottom:7px}
+
+.cw{background:var(--base);border-radius:18px;box-shadow:7px 7px 16px var(--sd),-7px -7px 16px var(--sl);padding:18px 20px;margin-bottom:20px}
+.cw-t{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-soft);margin-bottom:14px}
+
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(58,50,43,.45);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--base);border-radius:22px;width:92%;max-width:620px;max-height:88vh;overflow-y:auto;padding:30px 34px;position:relative;box-shadow:0 24px 60px rgba(58,50,43,.25)}
+.modal h2{font-family:'Lora',serif;font-size:20px;font-weight:600;margin-bottom:18px}
+.modal-close{position:absolute;top:16px;right:18px;width:28px;height:28px;border-radius:50%;background:var(--base);box-shadow:3px 3px 8px var(--sd),-3px -3px 8px var(--sl);border:none;cursor:pointer;font-family:inherit;font-size:13px;color:var(--ink-soft)}
+
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.09em;font-weight:600;color:var(--ink-soft);margin-bottom:6px}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 12px;border:none;background:var(--base);box-shadow:inset 3px 3px 7px var(--sd),inset -3px -3px 7px var(--sl);border-radius:10px;font-family:inherit;font-size:13px;color:var(--ink);outline:none}
+.fg textarea{resize:vertical;min-height:70px}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.tabs{display:flex;gap:4px;margin-bottom:18px;background:rgba(58,50,43,.05);border-radius:99px;padding:4px;width:fit-content}
+.tab{padding:7px 16px;font-size:11.5px;font-weight:500;cursor:pointer;color:var(--ink-soft);border-radius:99px}
+.tab.on{background:var(--base);color:var(--ink);box-shadow:3px 3px 8px var(--sd),-3px -3px 8px var(--sl)}
+.ts{display:none}.ts.on{display:block}
+
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.kcol{background:rgba(58,50,43,.03);border-radius:14px;padding:12px}
+.kcol-t{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:10px;display:flex;justify-content:space-between}
+.kcard{background:var(--base);border-radius:10px;padding:10px 12px;margin-bottom:8px;box-shadow:3px 3px 8px var(--sd),-3px -3px 8px var(--sl);cursor:grab;font-size:11.5px}
+.kcard:active{cursor:grabbing}
+.kcard.drag{opacity:.4}
+.kcard-name{font-weight:600;margin-bottom:3px}
+.kcard-meta{font-size:10px;color:var(--ink-soft)}
+.kcol.dragover{background:rgba(156,107,92,.08)}
+
+.notif{position:fixed;bottom:26px;right:26px;background:#3A322B;color:#fff;padding:11px 22px;font-size:12.5px;border-radius:99px;box-shadow:0 8px 24px rgba(58,50,43,.25);z-index:300;display:none}
+
+.eq{background:var(--base);border-radius:12px;border-left:3px solid #B58C7E;padding:13px 16px;margin-bottom:9px;box-shadow:4px 4px 10px var(--sd),-4px -4px 10px var(--sl)}
+.eq-n{font-size:9px;color:#9C6B5C;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:3px}
+.eq-q{font-size:12.5px;margin-bottom:5px;line-height:1.45}
+.eq-hint{font-size:10.5px;color:var(--ink-soft);font-style:italic}
+.eq-ans textarea{width:100%;margin-top:8px}
+
+.enps-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.enps-btn{width:36px;height:36px;border:none;background:var(--base);box-shadow:3px 3px 8px var(--sd),-3px -3px 8px var(--sl);font-size:12px;font-weight:600;cursor:pointer;border-radius:9px;color:var(--ink-soft)}
+.enps-btn.sel-sg{box-shadow:inset 3px 3px 7px var(--sd),inset -3px -3px 7px var(--sl);color:#71765F;background:rgba(113,118,95,.12)}
+.enps-btn.sel-tc{box-shadow:inset 3px 3px 7px var(--sd),inset -3px -3px 7px var(--sl);color:#9C6B5C;background:rgba(156,107,92,.12)}
+.enps-btn.sel-rd{box-shadow:inset 3px 3px 7px var(--sd),inset -3px -3px 7px var(--sl);color:#A06255;background:rgba(160,98,85,.12)}
+
+.link-box{display:flex;align-items:center;gap:8px;background:var(--base);box-shadow:inset 3px 3px 7px var(--sd),inset -3px -3px 7px var(--sl);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--ink-soft)}
+.link-box code{color:#9C6B5C;font-weight:500;font-family:inherit}
+
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:11px}
+.staff-card{background:var(--base);border-radius:14px;padding:12px 14px;box-shadow:5px 5px 12px var(--sd),-5px -5px 12px var(--sl);display:flex;gap:9px;align-items:flex-start;min-height:0}
+.staff-ava{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff}
+
+.ipr-card{background:var(--base);border-radius:18px;padding:20px 22px;margin-bottom:14px;box-shadow:7px 7px 16px var(--sd),-7px -7px 16px var(--sl)}
+
+.report-hdr{background:#3A322B;color:#fff;padding:24px 30px;display:flex;justify-content:space-between;align-items:center}
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+.kpi{background:var(--base);border-radius:16px;padding:16px;text-align:center;box-shadow:6px 6px 14px var(--sd),-6px -6px 14px var(--sl)}
+.kpi-v{font-family:'Lora',serif;font-size:24px;font-weight:600}
+.kpi-l{font-size:9px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.07em;margin-top:3px}
+
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.block{background:var(--base);border-radius:16px;padding:18px;box-shadow:6px 6px 14px var(--sd),-6px -6px 14px var(--sl)}
+.block-t{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+
+.org-node:hover{box-shadow:9px 9px 18px var(--sd),-9px -9px 18px var(--sl)}
+.org-node.org-dragover{box-shadow:0 0 0 2px var(--tc),7px 7px 16px var(--sd),-7px -7px 16px var(--sl)}
+.org-node:active{cursor:grabbing}
+.org-edit-btn,.org-del-btn{position:absolute;top:6px;width:18px;height:18px;border-radius:50%;background:rgba(58,50,43,.06);border:none;font-size:9px;cursor:pointer;color:var(--ink-soft);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s}
+.org-edit-btn{right:6px}
+.org-del-btn{right:27px}
+.org-node:hover .org-edit-btn,.org-node:hover .org-del-btn{opacity:1}
+.org-edit-btn:hover,.org-del-btn:hover{background:rgba(156,107,92,.18);color:var(--tc)}
+
+@media print{
+  body{background:#fff}
+  .sb,.tb,.btn,.modal-bg,.notif{display:none!important}
+  .main{margin-left:0!important}
+  #pg-ceo{display:block!important}
+  .pg:not(#pg-ceo){display:none!important}
+  .neu,.kpi,.block,.cw{box-shadow:none!important;border:1px solid #ddd!important}
+  .report-hdr{background:#3A322B!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ─── ЭКРАН ВХОДА ─── */
+#login-screen{position:fixed;inset:0;background:#F5F2EC;display:flex;align-items:center;justify-content:center;z-index:1000}
+.login-box{background:var(--base);border-radius:24px;padding:40px 44px;width:380px;box-shadow:10px 10px 24px var(--sd),-10px -10px 24px var(--sl)}
+.login-logo{font-family:'Lora',serif;font-size:28px;font-weight:600;text-align:center;margin-bottom:6px}
+.login-logo span{font-style:italic;color:#A47C6E;font-weight:500}
+.login-sub{font-size:11px;color:var(--ink-soft);text-align:center;margin-bottom:28px;text-transform:uppercase;letter-spacing:.1em}
+.login-err{font-size:12px;color:#A06255;background:rgba(160,98,85,.1);padding:9px 12px;border-radius:10px;margin-bottom:14px;display:none}
+.login-btn{width:100%;padding:11px;margin-top:6px;border-radius:99px;border:none;background:#3A322B;color:#fff;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.login-btn:hover{background:#2a241f}
+.login-btn:disabled{opacity:.5;cursor:default}
+#app-root{display:none;width:100%}
+#app-root.flex-active{display:flex}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">HR<span>deck</span></div>
+    <div class="login-sub">Вход в систему</div>
+    <div class="login-err" id="login-error"></div>
+    <div class="fg"><label>Email</label><input type="email" id="login-email" placeholder="hr@kpletneva.ru"></div>
+    <div class="fg"><label>Пароль</label><input type="password" id="login-password" placeholder="••••••••"></div>
+    <button class="login-btn" id="login-btn" onclick="doLogin()">Войти</button>
+  </div>
+</div>
+
+<div id="app-root">
+<nav class="sb">
+  <div class="sb-logo">
+    <div class="logo">HR<span>deck</span></div>
+    <div class="logo-sub">для директора по персоналу</div>
+  </div>
+  <div class="nav-sec">
+    <div class="nav-lbl">Главное</div>
+    <div class="ni on" onclick="go('dash',this)"><span class="ni-ic">◈</span> Дашборд HRD</div>
+    <div class="ni" onclick="go('staff',this)"><span class="ni-ic">◎</span> Сотрудники<span class="ni-badge" id="nb-staff" style="display:none"></span></div>
+    <div class="ni" onclick="go('vac',this)"><span class="ni-ic">◇</span> Вакансии<span class="ni-badge" id="nb-vac" style="display:none"></span></div>
+    <div class="ni" onclick="go('recruiter',this)"><span class="ni-ic">⊞</span> Воронка рекрутера</div>
+    <div class="ni" onclick="go('turn',this)"><span class="ni-ic">↷</span> Текучесть<span class="ni-badge g" id="nb-turn" style="display:none"></span></div>
+    <div class="ni" onclick="go('fot',this)"><span class="ni-ic">◉</span> ФОТ / Выручка</div>
+  </div>
+  <div class="nav-sec">
+    <div class="nav-lbl">Инструменты</div>
+    <div class="ni" onclick="go('exit',this)"><span class="ni-ic">→</span> Exit-интервью</div>
+    <div class="ni" onclick="go('enps',this)"><span class="ni-ic">◌</span> eNPS-опрос</div>
+    <div class="ni" onclick="go('ipr',this)"><span class="ni-ic">◑</span> ИПР / Развитие</div>
+    <div class="ni" onclick="go('ninebox',this)"><span class="ni-ic">▦</span> Матрица 9-box</div>
+    <div class="ni" onclick="go('orgchart',this)"><span class="ni-ic">⌗</span> Орг-структура</div>
+    <div class="ni" onclick="go('ceo',this)"><span class="ni-ic">◫</span> Отчёт для CEO</div>
+  </div>
+  <div class="nav-sec">
+    <div class="nav-lbl">Настройки</div>
+    <div class="ni" onclick="go('settings',this)"><span class="ni-ic">⚙</span> Команда и доступы</div>
+  </div>
+  <div class="sb-foot">
+    <div style="display:flex;align-items:center;gap:9px">
+      <div class="ava">КС</div>
+      <div><div style="font-size:12px;color:rgba(255,255,255,.75);font-weight:500">Кристина</div><div style="font-size:10px;color:rgba(255,255,255,.32)">HRD · Founder</div></div>
+    </div>
+  </div>
+</nav>
+
+<div class="main">
+<div class="tb">
+  <div class="tb-title" id="pg-title">Дашборд HRD</div>
+  <div class="tb-r">
+    <span class="tb-date" id="tb-date"></span>
+    <div style="position:relative">
+      <button class="btn btn-sm" id="bell-btn" onclick="toggleNotifPanel()" style="position:relative;width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;font-size:15px">
+        🔔<span id="bell-dot" style="display:none;position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:#A06255"></span>
+      </button>
+      <div id="notif-panel" style="display:none;position:absolute;top:44px;right:0;width:340px;background:rgba(240,235,227,.92);backdrop-filter:blur(14px);border-radius:16px;box-shadow:0 16px 40px rgba(58,50,43,.18);padding:14px;z-index:80;max-height:420px;overflow-y:auto">
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:10px;padding:0 4px">Требует внимания</div>
+        <div id="notif-list"></div>
+      </div>
+    </div>
+    <button class="btn btn-sm" onclick="go('ceo',null)">Отчёт CEO</button>
+    <button class="btn btn-sm" onclick="openModal('m-vac')">+ Вакансия</button>
+    <button class="btn btn-primary btn-sm" onclick="openModal('m-staff')">+ Сотрудник</button>
+  </div>
+</div>
+
+<div class="pg on cnt" id="pg-dash">
+  <div class="ai"><div class="ai-tag">✦ AI-инсайт дня</div><div id="ai-dash" style="font-size:13px;line-height:1.65"></div></div>
+  <div class="mr" id="dash-metrics"></div>
+  <div class="g2">
+    <div>
+      <div class="sh"><h3>Открытые вакансии</h3><span style="font-size:11px;color:#9C6B5C;cursor:pointer" onclick="go('vac',null)">Все →</span></div>
+      <div class="neu" style="padding:4px 8px"><table id="dash-vac-tbl"><thead><tr><th>Позиция</th><th>Дней</th><th>Статус</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div>
+      <div class="sh"><h3>Риск по отделам</h3><span style="font-size:11px;color:#9C6B5C;cursor:pointer" onclick="go('turn',null)">Анализ →</span></div>
+      <div class="neu" style="padding:4px 8px"><table id="dash-risk-tbl"><thead><tr><th>Отдел</th><th>Текучесть</th><th>Риск</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+  <div class="cw"><div class="cw-t">Динамика текучести и прогноз, %</div><div style="position:relative;height:180px"><canvas id="c-turnover"></canvas></div></div>
+</div>
+
+<div class="pg cnt" id="pg-staff">
+  <div class="sh"><h3>Сотрудники (<span id="staff-count">0</span>)</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input id="staff-search" placeholder="🔍 Поиск по фамилии..." style="font-size:11px;padding:6px 14px;border:none;background:var(--base);box-shadow:inset 3px 3px 7px var(--sd),inset -3px -3px 7px var(--sl);border-radius:99px;font-family:inherit;color:var(--ink);outline:none;width:190px" oninput="staffShowAll=true;renderStaffCards()" onkeydown="if(event.key==='Enter'){staffShowAll=true;renderStaffCards();}">
+      <select id="filter-city" style="font-size:11px;padding:6px 14px;border:none;background:var(--base);box-shadow:3px 3px 8px var(--sd),-3px -3px 8px var(--sl);border-radius:99px;font-family:inherit;color:var(--ink-soft)" onchange="renderStaffCards()"><option value="">Все города</option></select>
+      <select id="filter-dept" style="font-size:11px;padding:6px 14px;border:none;background:var(--base);box-shadow:3px 3px 8px var(--sd),-3px -3px 8px var(--sl);border-radius:99px;font-family:inherit;color:var(--ink-soft)" onchange="renderStaffCards()"><option value="">Все подразделения</option></select>
+      <select id="filter-object" style="font-size:11px;padding:6px 14px;border:none;background:var(--base);box-shadow:3px 3px 8px var(--sd),-3px -3px 8px var(--sl);border-radius:99px;font-family:inherit;color:var(--ink-soft)" onchange="renderStaffCards()"><option value="">Все объекты</option></select>
+      <button class="btn btn-sm" onclick="resetStaffFilters()" title="Сбросить фильтры и показать всех">↺ Все</button>
+      <button class="btn btn-sm" onclick="exportStaffCsv()">⬇ Выгрузить</button>
+      <button class="btn btn-sm" onclick="openModal('m-import')">⬆ Импорт</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal('m-staff')">+ Добавить</button>
+    </div>
+  </div>
+  <div id="staff-grid-wrap">
+    <div class="staff-grid" id="staff-grid"></div>
+    <div id="staff-show-more" style="display:none;text-align:center;margin-top:16px">
+      <button class="btn btn-sm" onclick="showAllStaff()" style="padding:8px 24px">↓ Показать всех сотрудников</button>
+    </div>
+  </div>
+</div>
+
+<div class="pg cnt" id="pg-vac">
+  <div class="sh"><h3>Вакансии (<span id="vac-count">0</span>)</h3><button class="btn btn-primary btn-sm" onclick="openModal('m-vac')">+ Открыть</button></div>
+  <div class="mr" id="vac-metrics"></div>
+  <div class="neu" style="padding:4px 8px"><div class="tw"><table id="vac-tbl"><thead><tr><th>Позиция</th><th>Отдел</th><th>Приоритет</th><th>Дней</th><th>Прогресс</th><th>Рекрутер</th><th>Статус</th><th></th></tr></thead><tbody></tbody></table></div></div>
+</div>
+
+<div class="pg cnt" id="pg-recruiter">
+  <div class="ai"><div class="ai-tag">✦ Как это работает</div><div style="font-size:13px;line-height:1.65">Рекрутер ведёт кандидатов здесь, в простом канбане — перетаскивает карточки между этапами. Когда карточка попадает в «Оффер» или «Отказ», статус вакансии и сроки на дашборде HRD обновляются автоматически, без ручного ввода.</div></div>
+  <div class="sh"><h3>Воронка по вакансии: Senior Java Developer</h3>
+    <select id="recruiter-vac-select" style="font-size:11px;padding:6px 14px;border:none;background:var(--base);box-shadow:3px 3px 8px var(--sd),-3px -3px 8px var(--sl);border-radius:99px;font-family:inherit;color:var(--ink-soft)"></select>
+  </div>
+  <div class="kanban" id="kanban-board"></div>
+</div>
+
+<div class="pg cnt" id="pg-turn">
+  <div class="ai"><div class="ai-tag">✦ AI-анализ текучести</div><div id="ai-turn" style="font-size:13px;line-height:1.65"></div></div>
+  <div class="mr" id="turn-metrics"></div>
+  <div class="g2">
+    <div class="cw"><div class="cw-t">Текучесть по отделам, %</div><div style="position:relative;height:200px"><canvas id="c-dept"></canvas></div></div>
+    <div class="cw"><div class="cw-t">Причины увольнений</div><div style="position:relative;height:200px"><canvas id="c-reasons"></canvas></div></div>
+  </div>
+  <div class="sh"><h3>Уволенные</h3></div>
+  <div class="neu" style="padding:4px 8px;margin-bottom:20px"><table id="fired-tbl"><thead><tr><th>Сотрудник</th><th>Должность</th><th>Отдел</th><th>Дата</th><th>Причина</th><th>Exit</th></tr></thead><tbody></tbody></table></div>
+  <div class="sh"><h3>Зона риска — AI-модель</h3></div>
+  <div class="neu" style="padding:4px 8px"><table id="risk-tbl"><thead><tr><th>Сотрудник</th><th>Стаж</th><th>eNPS</th><th>Риск</th><th>Рекомендация</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="pg cnt" id="pg-fot">
+  <div class="ai"><div class="ai-tag">✦ AI-инсайт</div><div id="ai-fot" style="font-size:13px;line-height:1.65"></div></div>
+  <div class="mr" id="fot-metrics"></div>
+  <div class="neu" style="margin-bottom:18px">
+    <div class="mc-lbl">Ввод данных выручки</div>
+    <div class="fg-row"><div class="fg"><label>Выручка за месяц, ₽</label><input type="number" id="inp-rev" oninput="calcFot()"></div><div class="fg"><label>Месяц</label><select id="inp-rev-month"><option>Январь</option><option>Февраль</option><option>Март</option><option>Апрель</option><option>Май</option><option selected>Июнь</option><option>Июль</option><option>Август</option><option>Сентябрь</option><option>Октябрь</option><option>Ноябрь</option><option>Декабрь</option></select></div></div>
+    <div id="fot-result" style="font-size:13px;color:var(--ink-soft)"></div>
+  </div>
+  <div class="cw"><div class="cw-t">ФОТ / Выручка, % (план 22%)</div><div style="position:relative;height:200px"><canvas id="c-fot"></canvas></div></div>
+  <div class="neu" style="padding:4px 8px"><table id="fot-tbl"><thead><tr><th>Отдел</th><th>Сотрудников</th><th>ФОТ, ₽</th><th>Доля</th><th>% от выручки</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="pg cnt" id="pg-exit">
+  <div class="sh"><h3>Exit-интервью</h3><button class="btn btn-primary btn-sm" onclick="openModal('m-exit')">+ Провести</button></div>
+  <div class="tabs"><div class="tab on" onclick="switchTab('exit','list',this)">Список</div><div class="tab" onclick="switchTab('exit','tmpl',this)">Вопросы</div><div class="tab" onclick="switchTab('exit','analytics',this)">Аналитика</div></div>
+  <div class="ts on" id="exit-list"><div class="neu" style="padding:4px 8px"><table id="exit-tbl"><thead><tr><th>Сотрудник</th><th>Дата</th><th>Причина</th><th>NPS</th><th>Вернётся</th><th></th></tr></thead><tbody></tbody></table></div></div>
+  <div class="ts" id="exit-tmpl"><div id="exit-q-list"></div></div>
+  <div class="ts" id="exit-analytics"><div class="g2"><div class="cw"><div class="cw-t">Причины ухода</div><div style="position:relative;height:220px"><canvas id="c-exit-r"></canvas></div></div><div class="cw"><div class="cw-t">NPS при уходе</div><div style="position:relative;height:220px"><canvas id="c-exit-nps"></canvas></div></div></div></div>
+</div>
+
+<div class="pg cnt" id="pg-enps">
+  <div class="sh"><h3>eNPS — экспертный опрос вовлечённости</h3><button class="btn btn-primary btn-sm" onclick="openModal('m-enps-create')">+ Создать опрос</button></div>
+  <div class="ai"><div class="ai-tag">✦ Методология</div><div style="font-size:12.5px;line-height:1.65">Опрос построен на драйверах вовлечённости Gallup Q12 и Culture Amp: помимо ключевого вопроса eNPS добавлены вопросы по 6 категориям — миссия и смысл, менеджмент, признание, рост, культура и принадлежность, ресурсы и нагрузка. Это даёт не просто число, а понимание <strong>почему</strong> оно такое.</div></div>
+  <div id="enps-link-area"></div>
+  <div class="mr" id="enps-metrics"></div>
+  <div class="g2">
+    <div class="cw"><div class="cw-t">Распределение оценок eNPS</div><div style="position:relative;height:220px"><canvas id="c-enps-dist"></canvas></div></div>
+    <div class="cw"><div class="cw-t">Драйверы вовлечённости (средний балл по категории, 1–5)</div><div style="position:relative;height:220px"><canvas id="c-drivers"></canvas></div></div>
+  </div>
+  <div class="cw"><div class="cw-t">Динамика eNPS по кварталам</div><div style="position:relative;height:200px"><canvas id="c-enps-dyn"></canvas></div></div>
+  <div class="sh"><h3>Шаблон вопросов (экспертный, 13 пунктов)</h3></div>
+  <div id="enps-q-list" style="margin-bottom:24px"></div>
+  <div class="sh"><h3>Ответы</h3></div>
+  <div class="neu" style="padding:4px 8px"><table id="enps-tbl"><thead><tr><th>Сотрудник</th><th>Отдел</th><th>eNPS</th><th>Тип</th><th>Что улучшить</th><th>Дата</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="pg cnt" id="pg-orgchart">
+  <div class="sh"><h3>Организационная структура</h3>
+    <button class="btn btn-primary btn-sm" onclick="renderOrgchart();notify('✓ Обновлено из карточек сотрудников')">↻ Обновить</button>
+  </div>
+  <div class="ai"><div class="ai-tag">✦ Как это работает</div><div style="font-size:12.5px;line-height:1.65">Орг-структура строится автоматически по полю «Руководитель» в карточке каждого сотрудника. Чтобы выстроить иерархию — откройте карточку сотрудника (раздел «Сотрудники» → «✎ Изменить») и впишите точное имя руководителя.</div></div>
+  <div id="orgchart-wrap" style="overflow-x:auto"></div>
+</div>
+
+<div class="pg cnt" id="pg-settings">
+  <div class="sh"><h3>Команда и доступы</h3><button class="btn btn-primary btn-sm" onclick="openModal('m-team-member')">+ Пригласить</button></div>
+  <div class="g2">
+    <div class="neu">
+      <div class="mc-lbl" style="margin-bottom:14px">Участники команды HRdeck</div>
+      <div id="team-list"></div>
+    </div>
+    <div class="neu">
+      <div class="mc-lbl" style="margin-bottom:14px">Роли и права доступа</div>
+      <div style="font-size:12px;line-height:1.8">
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(58,50,43,.06)"><strong>HRD / Founder</strong><span class="pill p-tc">Полный доступ</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(58,50,43,.06)"><strong>HR-менеджер</strong><span class="pill p-gy">Без ФОТ и зарплат</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(58,50,43,.06)"><strong>Рекрутер</strong><span class="pill p-gy">Только воронка вакансий</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0"><strong>Линейный руководитель</strong><span class="pill p-gy">Только своя команда</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="sh" style="margin-top:10px"><h3>Рабочие пространства (мультикоманда)</h3><button class="btn btn-sm" onclick="openModal('m-workspace')">+ Новая команда</button></div>
+  <div class="neu" style="padding:4px 8px;margin-bottom:20px"><table id="workspace-tbl"><thead><tr><th>Команда / Отдел</th><th>Сотрудников</th><th>Руководитель</th><th>Открытых вакансий</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="sh"><h3>Должности сотрудников</h3><span style="font-size:11px;color:var(--ink-soft)">Можно переименовать роль или отдел вручную — изменения применятся везде</span></div>
+  <div class="neu" style="padding:4px 8px"><table id="role-edit-tbl"><thead><tr><th>Сотрудник</th><th>Должность</th><th>Отдел</th><th></th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="pg cnt" id="pg-ipr">
+  <div class="sh"><h3>ИПР — Планы развития</h3><button class="btn btn-primary btn-sm" onclick="openModal('m-ipr')">+ Создать ИПР</button></div>
+  <div class="mr" id="ipr-metrics"></div>
+  <div id="ipr-list"></div>
+</div>
+
+<div class="pg cnt" id="pg-ninebox">
+  <div class="ai"><div class="ai-tag">✦ AI</div><div id="ai-9box" style="font-size:13px;line-height:1.65"></div></div>
+  <div id="ninebox-wrap"></div>
+</div>
+
+<div class="pg" id="pg-ceo">
+  <div class="report-hdr">
+    <div>
+      <div style="font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:6px">Отчёт для CEO · HRdeck</div>
+      <div style="font-family:'Lora',serif;font-size:26px;font-weight:600">HR-метрики компании</div>
+      <div style="color:rgba(255,255,255,.45);font-size:12px;margin-top:4px">Январь — Июнь 2026</div>
+    </div>
+    <button class="btn" style="background:#D4B7A8;color:#3A322B" onclick="exportCeoPdf()">⬇ Скачать PDF</button>
+  </div>
+  <div class="cnt">
+    <div class="kpi-row" id="ceo-metrics"></div>
+    <div class="cw"><div class="cw-t">Сводная динамика</div><div style="position:relative;height:200px"><canvas id="c-ceo"></canvas></div></div>
+    <div class="g3" id="ceo-blocks"></div>
+  </div>
+</div>
+
+</div>
+
+<div class="modal-bg" id="m-staff"><div class="modal"><button class="modal-close" onclick="closeModal('m-staff')">✕</button><h2>Добавить сотрудника</h2>
+<div class="fg-row"><div class="fg"><label>Имя Фамилия*</label><input id="s-name" placeholder="Анна Иванова"></div><div class="fg"><label>Должность*</label><input id="s-role" placeholder="Менеджер по продажам"></div></div>
+<div class="fg-row"><div class="fg"><label>Отдел*</label><select id="s-dept"><option>IT</option><option>Продажи</option><option>Производство</option><option>Финансы</option><option>HR</option><option>Административный</option></select></div><div class="fg"><label>Дата найма*</label><input type="date" id="s-date"></div></div>
+<div class="fg-row"><div class="fg"><label>Зарплата, ₽/мес</label><input type="number" id="s-sal" placeholder="85000"></div><div class="fg"><label>Руководитель</label><input id="s-manager" placeholder="Имя руководителя"></div></div>
+<div class="fg-row"><div class="fg"><label>Потенциал (1–5)</label><select id="s-pot"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div><div class="fg"><label>Эффективность (1–5)</label><select id="s-eff"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div></div>
+<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" onclick="closeModal('m-staff')">Отмена</button><button class="btn btn-primary" onclick="addStaff()">Добавить</button></div>
+</div></div>
+
+<div class="modal-bg" id="m-edit-staff"><div class="modal" style="max-width:640px"><button class="modal-close" onclick="closeModal('m-edit-staff')">✕</button><h2>Карточка сотрудника</h2>
+<input type="hidden" id="es-id">
+<div class="fg-row"><div class="fg"><label>Имя Фамилия*</label><input id="es-name"></div><div class="fg"><label>Должность*</label><input id="es-role" list="es-role-list"><datalist id="es-role-list"></datalist></div></div>
+<div class="fg-row"><div class="fg"><label>Подразделение</label><input id="es-dept" list="es-dept-list" placeholder="бухгалтерия, офис, мойка..."><datalist id="es-dept-list"></datalist></div><div class="fg"><label>Объект (адрес)</label><input id="es-object" list="es-obj-list" placeholder="Московская 281Б (МСО)"><datalist id="es-obj-list"></datalist></div></div>
+<div class="fg-row"><div class="fg"><label>Дата трудоустройства*</label><input type="date" id="es-date"></div><div class="fg"><label>Руководитель</label><input id="es-manager"></div></div>
+<div style="background:rgba(58,50,43,.04);border-radius:12px;padding:12px 14px;margin-bottom:14px">
+  <div style="font-size:9px;text-transform:uppercase;letter-spacing:.09em;font-weight:600;color:var(--tc);margin-bottom:10px">💰 Вознаграждение</div>
+  <div class="fg-row">
+    <div class="fg"><label>Официальная ЗП, ₽/мес</label><input type="number" id="es-sal" placeholder="60000"></div>
+    <div class="fg"><label>Неофициальная часть, ₽/мес</label><input type="number" id="es-sal-unofficial" placeholder="40000"></div>
+  </div>
+  <div class="fg"><label>Оффер (PDF)</label>
+    <div style="display:flex;align-items:center;gap:10px">
+      <input type="file" id="es-offer-file" accept=".pdf" style="font-size:11px;padding:6px" onchange="handleOfferUpload(event)">
+      <span id="es-offer-status" style="font-size:10.5px;color:var(--ink-soft)"></span>
+    </div>
+    <div id="es-offer-link" style="margin-top:6px;font-size:10.5px"></div>
+  </div>
+</div>
+<div class="fg-row"><div class="fg"><label>Потенциал (1–5)</label><select id="es-pot"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="fg"><label>Эффективность (1–5)</label><select id="es-eff"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></div>
+<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" onclick="closeModal('m-edit-staff')">Отмена</button><button class="btn btn-primary" onclick="saveEditStaff()">Сохранить изменения</button></div>
+</div></div>
+
+<div class="modal-bg" id="m-import"><div class="modal" style="max-width:760px">
+<button class="modal-close" onclick="closeModal('m-import')">✕</button>
+<h2>Импорт сотрудников из таблицы</h2>
+<div id="import-step1">
+  <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:16px;line-height:1.6">
+    Загрузите CSV-файл со штатным расписанием. Если у вас Excel — сохраните файл как «CSV (разделители — запятые)» через меню «Файл → Сохранить как».<br><br>
+    Файл должен содержать столбцы (порядок не важен, заголовки на русском или английском): <strong>Имя, Должность, Отдел, Дата найма, Зарплата, Руководитель</strong>.
+  </div>
+  <div class="fg">
+    <label>Файл CSV</label>
+    <input type="file" id="import-file" accept=".csv" style="padding:9px 12px" onchange="handleImportFile(event)">
+  </div>
+  <button class="btn btn-sm" onclick="downloadImportTemplate()">⬇ Скачать шаблон таблицы</button>
+</div>
+<div id="import-step2" style="display:none">
+  <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:12px">Найдено строк: <strong id="import-count">0</strong>. Проверьте перед загрузкой:</div>
+  <div class="neu" style="padding:0;max-height:280px;overflow-y:auto;margin-bottom:16px">
+    <table id="import-preview-tbl"><thead><tr><th>Имя</th><th>Должность</th><th>Отдел</th><th>Дата найма</th><th>Статус занятости</th><th>Готовность</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div id="import-errors" style="font-size:11.5px;color:#A06255;margin-bottom:12px"></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end">
+    <button class="btn" onclick="resetImport()">Назад</button>
+    <button class="btn btn-primary" id="import-confirm-btn" onclick="confirmImport()">Загрузить в базу</button>
+  </div>
+</div>
+<div id="import-step3" style="display:none;text-align:center;padding:30px 0">
+  <div style="font-size:32px;margin-bottom:12px">✓</div>
+  <div style="font-size:14px;font-weight:600;margin-bottom:6px" id="import-result-title">Импорт завершён</div>
+  <div style="font-size:12.5px;color:var(--ink-soft)" id="import-result-sub"></div>
+  <button class="btn btn-primary" style="margin-top:20px" onclick="closeModal('m-import');renderStaff()">Готово</button>
+</div>
+</div></div>
+
+
+<div class="modal-bg" id="m-vac"><div class="modal"><button class="modal-close" onclick="closeModal('m-vac')">✕</button><h2>Открыть вакансию</h2>
+<div class="fg-row"><div class="fg"><label>Позиция*</label><input id="v-name" placeholder="Senior Java Developer"></div><div class="fg"><label>Отдел</label><select id="v-dept"><option>IT</option><option>Продажи</option><option>Производство</option><option>Финансы</option><option>HR</option></select></div></div>
+<div class="fg-row"><div class="fg"><label>Кол-во мест</label><input type="number" id="v-count" value="1" min="1"></div><div class="fg"><label>Приоритет</label><select id="v-prio"><option>Критичный</option><option>Высокий</option><option selected>Средний</option><option>Стандартный</option></select></div></div>
+<div class="fg-row"><div class="fg"><label>Рекрутер</label><input id="v-rec" placeholder="Иванова А."></div><div class="fg"><label>Дата открытия</label><input type="date" id="v-date"></div></div>
+<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" onclick="closeModal('m-vac')">Отмена</button><button class="btn btn-primary" onclick="addVac()">Открыть</button></div>
+</div></div>
+
+<div class="modal-bg" id="m-exit"><div class="modal" style="max-width:700px"><button class="modal-close" onclick="closeModal('m-exit')">✕</button><h2>Exit-интервью</h2>
+<div class="fg-row"><div class="fg"><label>Сотрудник*</label><select id="ei-staff"></select></div><div class="fg"><label>Дата</label><input type="date" id="ei-date"></div></div>
+<div class="fg"><label>Главная причина</label><select id="ei-reason"><option>Отсутствие карьерного роста</option><option>Зарплата ниже рынка</option><option>Конфликт с руководителем</option><option>Условия труда</option><option>Личные обстоятельства</option><option>Оффер конкурента</option><option>Выгорание</option></select></div>
+<div id="ei-questions"></div>
+<div class="fg-row" style="margin-top:12px"><div class="fg"><label>NPS компании</label><div class="enps-row" id="ei-nps-btns"></div><input type="hidden" id="ei-nps"></div><div class="fg"><label>Вернётся?</label><select id="ei-return"><option>Нет</option><option>Возможно</option><option>Да, при условиях</option></select></div></div>
+<div class="fg"><label>Прикрепить файл (аудио, PDF, документ)</label>
+  <input type="file" id="ei-file" accept=".pdf,.doc,.docx,.mp3,.m4a,.wav" style="font-size:11px;padding:6px">
+  <span id="ei-file-status" style="font-size:10px;color:var(--ink-soft);margin-left:8px"></span>
+</div>
+<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px"><button class="btn" onclick="closeModal('m-exit')">Отмена</button><button class="btn btn-primary" onclick="saveExit()">Сохранить</button></div>
+</div></div>
+
+<div class="modal-bg" id="m-enps-create"><div class="modal" style="max-width:520px"><button class="modal-close" onclick="closeModal('m-enps-create')">✕</button><h2>Создать опрос eNPS</h2>
+<div class="fg"><label>Название опроса</label><input id="ec-name" placeholder="eNPS — Июль 2026"></div>
+<div class="fg"><label>Кому отправить</label><select id="ec-audience"><option>Вся компания</option><option>Только IT</option><option>Только Продажи</option><option>Только Производство</option></select></div>
+<div style="font-size:11px;color:var(--ink-soft);margin-bottom:14px">После создания вы получите ссылку — отправьте её в email-рассылку, Telegram или общий чат. Ответы автоматически появятся в этом разделе.</div>
+<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" onclick="closeModal('m-enps-create')">Отмена</button><button class="btn btn-primary" onclick="createEnpsLink()">Создать ссылку</button></div>
+</div></div>
+
+<div class="modal-bg" id="m-enps-fill"><div class="modal" style="max-width:560px"><button class="modal-close" onclick="closeModal('m-enps-fill')">✕</button><h2 style="font-size:17px">Опрос eNPS</h2>
+<div style="font-size:12px;color:var(--ink-soft);margin-bottom:16px">Так выглядит форма у сотрудника — анонимно, без логина, по ссылке.</div>
+<div id="fill-driver-questions"></div>
+<div class="fg" style="margin-top:4px"><label>С какой вероятностью вы порекомендуете компанию как место работы? (0–10)*</label><div class="enps-row" id="fill-btns"></div><input type="hidden" id="fill-score"></div>
+<div class="fg"><label>Что является главной причиной вашей оценки?</label><textarea id="fill-pos" style="min-height:56px" placeholder="Например: признание, рост, нагрузка..."></textarea></div>
+<div class="fg"><label>Что одно изменение убедило бы вас остаться надолго?</label><textarea id="fill-neg" style="min-height:56px"></textarea></div>
+<div style="display:flex;justify-content:flex-end"><button class="btn btn-primary" onclick="submitFillDemo()">Отправить ответ</button></div>
+</div></div>
+
+<div class="modal-bg" id="m-team-member"><div class="modal" style="max-width:480px"><button class="modal-close" onclick="closeModal('m-team-member')">✕</button><h2>Пригласить в команду HRdeck</h2>
+<div class="fg"><label>Имя*</label><input id="tm-name" placeholder="Имя Фамилия"></div>
+<div class="fg"><label>Email</label><input id="tm-email" placeholder="email@company.ru"></div>
+<div class="fg"><label>Роль</label><select id="tm-role"><option>HR-менеджер</option><option>Рекрутер</option><option>Линейный руководитель</option></select></div>
+<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" onclick="closeModal('m-team-member')">Отмена</button><button class="btn btn-primary" onclick="addTeamMember()">Отправить приглашение</button></div>
+</div></div>
+
+<div class="modal-bg" id="m-workspace"><div class="modal" style="max-width:480px"><button class="modal-close" onclick="closeModal('m-workspace')">✕</button><h2>Новая команда / отдел</h2>
+<div class="fg"><label>Название*</label><input id="ws-name" placeholder="Например: Маркетинг"></div>
+<div class="fg"><label>Руководитель</label><input id="ws-lead" placeholder="Имя руководителя"></div>
+<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" onclick="closeModal('m-workspace')">Отмена</button><button class="btn btn-primary" onclick="addWorkspace()">Создать</button></div>
+</div></div>
+
+<div class="modal-bg" id="m-ipr"><div class="modal" style="max-width:640px"><button class="modal-close" onclick="closeModal('m-ipr')">✕</button><h2>Создать ИПР</h2>
+<div class="fg-row">
+  <div class="fg"><label>Отдел (фильтр)</label><select id="ipr-dept-filter" onchange="populateIprStaffSelect()"><option value="">Все отделы</option></select></div>
+  <div class="fg"><label>Поиск по фамилии</label><input id="ipr-staff-search" placeholder="Начните вводить фамилию" oninput="populateIprStaffSelect()"></div>
+</div>
+<div class="fg-row"><div class="fg"><label>Сотрудник*</label><select id="ipr-staff"></select></div><div class="fg"><label>Период</label><input id="ipr-period" placeholder="Q3 2026"></div></div>
+<div class="fg"><label>Цель развития</label><input id="ipr-goal" placeholder="Стать тимлидом через 6 месяцев"></div>
+<div id="ipr-steps-list"></div>
+<button class="btn btn-sm" onclick="addIprStep()" style="margin-bottom:14px">+ Шаг</button>
+<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" onclick="closeModal('m-ipr')">Отмена</button><button class="btn btn-primary" onclick="saveIpr()">Создать</button></div>
+</div></div>
+
+<div class="modal-bg" id="m-exit-view"><div class="modal" style="max-width:660px"><button class="modal-close" onclick="closeModal('m-exit-view')">✕</button><div id="exit-view-content"></div></div></div>
+
+<div class="notif" id="notif"></div>
+</div><!-- /app-root -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+// ============================================================
+//  ПОДКЛЮЧЕНИЕ К РЕАЛЬНОЙ БАЗЕ ДАННЫХ
+//  Замените значения ниже на свои из Supabase (Settings → API)
+// ============================================================
+const SUPABASE_URL = 'https://eflmxcktdbndvdonwnjn.supabase.co'; // ваш Project URL
+const SUPABASE_ANON_KEY = 'sb_publishable_3k85ImYlUw1o_Bcapsq5vA_jLnm9WoK';
+const API_BASE = 'https://hr-crm-production.up.railway.app/api';
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentSession = null;
+
+// ------------------------------------------------------------
+// АВТОРИЗАЦИЯ
+// ------------------------------------------------------------
+async function doLogin(){
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const btn = document.getElementById('login-btn');
+  const errBox = document.getElementById('login-error');
+  errBox.style.display = 'none';
+  if(!email || !password){
+    errBox.textContent = 'Заполните email и пароль';
+    errBox.style.display = 'block';
+    return;
+  }
+  btn.disabled = true; btn.textContent = 'Входим...';
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  btn.disabled = false; btn.textContent = 'Войти';
+  if(error){
+    errBox.textContent = 'Не удалось войти: ' + (error.message || 'проверьте email и пароль');
+    errBox.style.display = 'block';
+    return;
+  }
+  currentSession = data.session;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-root').style.display = 'flex';
+  await bootApp();
+}
+
+// Если сессия уже есть (страница перезагружена) — пропускаем экран входа
+async function checkExistingSession(){
+  const { data } = await sb.auth.getSession();
+  if(data.session){
+    currentSession = data.session;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-root').style.display = 'flex';
+    await bootApp();
+  }
+}
+
+// ------------------------------------------------------------
+// API-КЛИЕНТ — обёртка над fetch с авторизацией
+// ------------------------------------------------------------
+async function apiCall(path, options = {}){
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(currentSession ? { Authorization: `Bearer ${currentSession.access_token}` } : {}),
+    ...(options.headers || {}),
+  };
+  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  if(!res.ok){
+    const err = await res.json().catch(() => ({ error: 'Ошибка сервера' }));
+    throw new Error(err.error || `Ошибка ${res.status}`);
+  }
+  return res.json();
+}
+const api = {
+  getEmployees: () => apiCall('/employees'),
+  createEmployee: (data) => apiCall('/employees', { method: 'POST', body: JSON.stringify(data) }),
+  updateEmployee: (id, data) => apiCall(`/employees/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  fireEmployee: (id, reason) => apiCall(`/employees/${id}/fire`, { method: 'POST', body: JSON.stringify({ reason }) }),
+  getVacancies: () => apiCall('/vacancies'),
+  createVacancy: (data) => apiCall('/vacancies', { method: 'POST', body: JSON.stringify(data) }),
+  updateVacancy: (id, data) => apiCall(`/vacancies/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  moveCandidateStage: (id, stage) => apiCall(`/candidates/${id}/stage`, { method: 'PATCH', body: JSON.stringify({ stage }) }),
+  createCandidate: (data) => apiCall('/candidates', { method: 'POST', body: JSON.stringify(data) }),
+  createExitInterview: (data) => apiCall('/exit-interviews', { method: 'POST', body: JSON.stringify(data) }),
+  getExitInterviews: () => apiCall('/exit-interviews'),
+  createEnpsSurvey: (data) => apiCall('/enps/surveys', { method: 'POST', body: JSON.stringify(data) }),
+  getEnpsResponses: () => apiCall('/enps/responses'),
+  createDevelopmentPlan: (data) => apiCall('/development-plans', { method: 'POST', body: JSON.stringify(data) }),
+  getMonthlyMetrics: () => apiCall('/metrics/monthly'),
+  saveMonthlyMetrics: (data) => apiCall('/metrics/monthly', { method: 'POST', body: JSON.stringify(data) }),
+};
+
+// ------------------------------------------------------------
+// ЗАГРУЗКА ДАННЫХ ИЗ БАЗЫ В ОБЪЕКТ S ПРИ ВХОДЕ
+// (структура S сохранена как раньше — вся остальная логика дашборда продолжает работать без изменений)
+// ------------------------------------------------------------
+async function bootApp(){
+  try{
+    const [employees, vacancies, exits, enpsResponses, monthly] = await Promise.all([
+      api.getEmployees(),
+      api.getVacancies(),
+      api.getExitInterviews().catch(() => []),
+      api.getEnpsResponses().catch(() => []),
+      api.getMonthlyMetrics().catch(() => []),
+    ]);
+    S.staff = employees.map(e => ({
+      id: e.id, name: e.name, role: e.role, dept: e.department || e.workspace_id || '', date: e.hire_date,
+      sal: e.salary, manager: e.manager || '', status: e.status, pot: e.potential, eff: e.performance,
+      firedDate: e.fired_date, firedReason: e.fired_reason,
+    }));
+    S.vacancies = vacancies.map(v => ({
+      id: v.id, name: v.title, dept: v.department || v.workspace_id || '', count: v.headcount, prio: v.priority,
+      rec: v.recruiter_id, date: v.opened_date, status: v.status,
+    }));
+    // Кандидаты приходят вложенными в ответ по вакансиям (server.js: select('*, candidates(*)'))
+    S.candidates = vacancies.flatMap(v => (v.candidates || []).map(c => ({
+      id: c.id, name: c.name, vacId: v.id, stage: c.stage, meta: c.meta || '',
+    })));
+    S.exits = exits.map(e => ({
+      id: e.id, staffId: e.employee_id, name: e.employees?.name, role: e.employees?.role,
+      date: e.interview_date, reason: e.main_reason, nps: e.nps, returnWill: e.return_willingness, answers: e.answers,
+    }));
+    S.enpsData = enpsResponses.map(r => ({
+      id: r.id, staffId: r.employee_id, staffName: r.employee_id ? '—' : 'Аноним',
+      dept: '—', score: r.score, pos: r.positive_comment, neg: r.improvement_comment, date: r.submitted_at, drivers: r.drivers,
+    }));
+    if(monthly.length) S.monthlySnapshots = monthly.map(m => ({
+      month: m.month, headcountActive: m.headcount_active, headcountPlan: m.headcount_plan,
+      firedThisMonth: m.fired_this_month, fotSum: m.fot_sum, revenue: m.revenue,
+    }));
+    notify('✓ Данные загружены из базы');
+  }catch(err){
+    notify('⚠ Не удалось загрузить данные: ' + err.message);
+    console.error(err);
+  }
+  document.getElementById('tb-date').textContent=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+  updateBadges();renderDash();populateSelects();
+  // Обновляем раздел сотрудников если он сейчас открыт
+  if(document.getElementById('pg-staff').classList.contains('on')) renderStaff();
+}
+
+checkExistingSession();
+
+const S={
+  staff:[
+    {id:1,name:'Анна Воронова',role:'Тимлид бэкенд',dept:'IT',date:'2022-10-15',sal:180000,manager:'Иванова А.',status:'active',pot:4,eff:4},
+    {id:2,name:'Михаил Захаров',role:'Менеджер продаж',dept:'Продажи',date:'2025-04-01',sal:90000,manager:'Петрова М.',status:'active',pot:3,eff:3},
+    {id:3,name:'Дмитрий Красиков',role:'Оператор линии',dept:'Производство',date:'2024-05-20',sal:65000,manager:'Козлова Л.',status:'active',pot:2,eff:3},
+    {id:4,name:'Елена Миронова',role:'Аналитик данных',dept:'IT',date:'2025-07-12',sal:140000,manager:'Иванова А.',status:'active',pot:5,eff:4},
+    {id:5,name:'Ирина Сергеева',role:'Java Developer',dept:'IT',date:'2023-02-01',sal:200000,manager:'Иванова А.',status:'fired',firedDate:'2026-05-30',firedReason:'Зарплата ниже рынка'},
+    {id:6,name:'Ольга Лебедева',role:'Менеджер продаж',dept:'Продажи',date:'2025-05-01',sal:80000,manager:'Петрова М.',status:'fired',firedDate:'2026-06-15',firedReason:'Отсутствие карьерного роста'},
+    {id:7,name:'Николай Фролов',role:'Бухгалтер',dept:'Финансы',date:'2023-01-15',sal:95000,manager:'Иванова А.',status:'active',pot:3,eff:4},
+    {id:8,name:'Светлана Архипова',role:'HR BP',dept:'HR',date:'2021-09-01',sal:110000,manager:'КС',status:'active',pot:4,eff:5},
+    {id:9,name:'Артём Козлов',role:'DevOps',dept:'IT',date:'2024-11-01',sal:175000,manager:'Иванова А.',status:'active',pot:4,eff:4},
+  ],
+  vacancies:[
+    {id:1,name:'Head of Engineering',dept:'IT',count:1,prio:'Критичный',rec:'Иванова А.',date:'2026-04-15',status:'Финальное интервью'},
+    {id:2,name:'Senior Java Developer',dept:'IT',count:3,prio:'Высокий',rec:'Смирнова К.',date:'2026-05-01',status:'Тест. задание'},
+    {id:3,name:'Финансовый директор',dept:'Финансы',count:1,prio:'Высокий',rec:'Иванова А.',date:'2026-05-15',status:'Интервью 2'},
+    {id:4,name:'Менеджер по продажам',dept:'Продажи',count:5,prio:'Средний',rec:'Петрова М.',date:'2026-06-01',status:'Интервью 1'},
+  ],
+  exits:[
+    {id:1,staffId:5,name:'Ирина Сергеева',role:'Java Developer',date:'2026-05-28',reason:'Зарплата ниже рынка',nps:2,returnWill:'Нет',answers:{'Причина ухода':'Оффер на 40% выше рынка.','Карьерный рост':'Роста нет.'}},
+    {id:2,staffId:6,name:'Ольга Лебедева',role:'Менеджер продаж',date:'2026-06-14',reason:'Отсутствие карьерного роста',nps:5,returnWill:'Возможно',answers:{'Причина ухода':'Полтора года на одной позиции.'}},
+  ],
+  enpsData:[
+    {id:1,staffId:8,staffName:'Светлана Архипова',dept:'HR',score:9,pos:'Интересные задачи',neg:'Бюрократия',date:'2026-06-10',drivers:{mission:5,manager:4,recognition:4,growth:4,compensation:4,culture:5,workload:4}},
+    {id:2,staffId:4,staffName:'Елена Миронова',dept:'IT',score:7,pos:'Гибкий график',neg:'Зарплата ниже рынка',date:'2026-06-11',drivers:{mission:4,manager:4,recognition:3,growth:4,compensation:2,culture:4,workload:3}},
+    {id:3,staffId:1,staffName:'Анна Воронова',dept:'IT',score:4,pos:'Команда хорошая',neg:'18 мес без повышения',date:'2026-06-12',drivers:{mission:3,manager:3,recognition:2,growth:1,compensation:2,culture:3,workload:3}},
+    {id:4,staffId:7,staffName:'Николай Фролов',dept:'Финансы',score:8,pos:'Стабильность',neg:'Устаревшие инструменты',date:'2026-06-13',drivers:{mission:4,manager:4,recognition:4,growth:3,compensation:4,culture:4,workload:4}},
+  ],
+  iprs:[
+    {id:1,staffId:1,staffName:'Анна Воронова',period:'Q3 2026',goal:'Переход на Engineering Manager',steps:[{text:'Курс по управлению командами',status:'В процессе'},{text:'Self-review встреча с командой',status:'Выполнено'},{text:'Взять в менторинг junior',status:'Не начато'}]},
+  ],
+  revenue:77600000,
+  candidates:[],
+  enpsSurveys:[],
+  team:[
+    {id:1,name:'Кристина',email:'kristina@hrdeck.app',role:'HRD / Founder'},
+    {id:2,name:'Иванова А.',email:'ivanova@company.ru',role:'Рекрутер'},
+    {id:3,name:'Петрова М.',email:'petrova@company.ru',role:'Линейный руководитель'},
+  ],
+  workspaces:[
+    {id:1,name:'IT',lead:'Иванова А.'},
+    {id:2,name:'Продажи',lead:'Петрова М.'},
+    {id:3,name:'Производство',lead:'Козлова Л.'},
+  ],
+  monthlySnapshots:[
+    {month:'2026-01',headcountActive:178,headcountPlan:195,firedThisMonth:3,fotSum:16800000,revenue:71200000},
+    {month:'2026-02',headcountActive:180,headcountPlan:198,firedThisMonth:4,fotSum:17100000,revenue:72500000},
+    {month:'2026-03',headcountActive:181,headcountPlan:199,firedThisMonth:5,fotSum:17450000,revenue:73900000},
+    {month:'2026-04',headcountActive:183,headcountPlan:201,firedThisMonth:5,fotSum:17800000,revenue:75100000},
+    {month:'2026-05',headcountActive:184,headcountPlan:202,firedThisMonth:6,fotSum:18050000,revenue:76300000},
+    {month:'2026-06',headcountActive:185,headcountPlan:203,firedThisMonth:5,fotSum:18400000,revenue:77600000},
+  ],
+};
+
+let chartInstances={};
+function destroyChart(id){if(chartInstances[id]){chartInstances[id].destroy();delete chartInstances[id];}}
+function makeChart(id,cfg){destroyChart(id);const c=document.getElementById(id);if(!c)return;chartInstances[id]=new Chart(c,cfg);}
+function daysSince(d){return Math.floor((Date.now()-new Date(d))/864e5);}
+function fmtDate(d){if(!d)return'—';return new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});}
+function fmtMoney(n){return new Intl.NumberFormat('ru-RU').format(Math.round(n))+' ₽';}
+function notify(m){const n=document.getElementById('notif');n.textContent=m;n.style.display='block';setTimeout(()=>n.style.display='none',2800);}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+  if(id==='m-import') resetImport();
+}
+function switchTab(sec,id,el){document.querySelectorAll(`#pg-${sec} .tab`).forEach(t=>t.classList.remove('on'));document.querySelectorAll(`#pg-${sec} .ts`).forEach(t=>t.classList.remove('on'));el.classList.add('on');document.getElementById(`${sec}-${id}`).classList.add('on');if(id==='analytics')setTimeout(renderExitCharts,80);}
+
+const pgTitles={dash:'Дашборд HRD',staff:'Сотрудники',vac:'Вакансии',recruiter:'Воронка рекрутера',turn:'Текучесть',fot:'ФОТ / Выручка',exit:'Exit-интервью',enps:'eNPS',ipr:'ИПР и развитие',ninebox:'Матрица 9-box',orgchart:'Орг-структура',settings:'Команда и доступы',ceo:'Отчёт для CEO'};
+function go(id,el){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  if(el)el.classList.add('on');
+  document.getElementById('pg-title').textContent=pgTitles[id]||id;
+  renderPage(id);
+}
+function renderPage(id){
+  updateBadges();
+  ({dash:renderDash,staff:renderStaff,vac:renderVac,recruiter:renderRecruiter,turn:renderTurn,fot:renderFot,exit:renderExit,enps:renderEnps,ipr:renderIpr,ninebox:renderNinebox,orgchart:renderOrgchart,settings:renderSettings,ceo:renderCeo}[id]||(()=>{}))();
+}
+function getActionItems(){
+  const items=[];
+  // Просроченные вакансии
+  S.vacancies.filter(v=>daysSince(v.date)>30).forEach(v=>{
+    items.push({type:'vac',icon:'◇',text:`Вакансия «${v.name}» открыта ${daysSince(v.date)} дней`,go:'vac',severity:daysSince(v.date)>45?'high':'mid'});
+  });
+  // Уволенные без exit-интервью
+  S.staff.filter(s=>s.status==='fired'&&!S.exits.find(e=>e.staffId===s.id)).forEach(s=>{
+    items.push({type:'exit',icon:'→',text:`${s.name} уволен — exit-интервью не проведено`,go:'exit',severity:'high'});
+  });
+  // Сотрудники в высокой зоне риска (по eNPS и стажу)
+  const enpsMap={};S.enpsData.forEach(e=>{if(e.staffId)enpsMap[e.staffId]=e.score;});
+  S.staff.filter(s=>s.status==='active').forEach(s=>{
+    const enps=enpsMap[s.id];
+    const months=Math.round(daysSince(s.date)/30);
+    if(enps!=null&&enps<=4&&months>9){
+      items.push({type:'risk',icon:'↷',text:`${s.name} — низкий eNPS (${enps}/10), риск ухода`,go:'turn',severity:'high'});
+    }
+  });
+  // Падение eNPS квартал к кварталу (демо: сравниваем текущий с предыдущим в захардкоженном тренде динамики)
+  const scores=S.enpsData.map(e=>e.score);
+  const prom=scores.filter(s=>s>=9).length,det=scores.filter(s=>s<=6).length;
+  const enpsNow=scores.length>0?Math.round((prom-det)/scores.length*100):0;
+  if(enpsNow<20&&scores.length>0){
+    items.push({type:'enps',icon:'◌',text:`eNPS снизился до ${enpsNow>0?'+':''}${enpsNow} — ниже целевого уровня`,go:'enps',severity:'mid'});
+  }
+  // Превышение плана ФОТ
+  const m=getMetrics();
+  if(m.fotPct>22){
+    items.push({type:'fot',icon:'◉',text:`ФОТ/Выручка ${m.fotPct}% превышает план на ${Math.round((m.fotPct-22)*10)/10} п.п.`,go:'fot',severity:'mid'});
+  }
+  return items;
+}
+function updateBadges(){
+  const items=getActionItems();
+  const vacIssues=items.filter(i=>i.type==='vac').length;
+  const exitIssues=items.filter(i=>i.type==='exit').length;
+  const turnIssues=items.filter(i=>i.type==='risk').length;
+  const setBadge=(id,count)=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    if(count>0){el.textContent=count;el.style.display='inline-flex';}
+    else{el.style.display='none';}
+  };
+  setBadge('nb-staff',0); // у "Сотрудники" нет своего события — счётчик скрыт
+  setBadge('nb-vac',vacIssues);
+  setBadge('nb-turn',turnIssues+exitIssues>0?'!':0);
+  const dot=document.getElementById('bell-dot');
+  if(dot)dot.style.display=items.length>0?'block':'none';
+  renderNotifPanel(items);
+}
+function renderNotifPanel(items){
+  const list=document.getElementById('notif-list');
+  if(!list)return;
+  if(!items.length){list.innerHTML='<div style="font-size:12px;color:var(--ink-soft);padding:10px 4px">Все процессы в норме — действий не требуется.</div>';return;}
+  const sevColor={high:'#A06255',mid:'#9C6B5C'};
+  list.innerHTML=items.map(i=>`
+    <div onclick="go('${i.go}',null);toggleNotifPanel()" style="display:flex;gap:10px;align-items:flex-start;padding:9px 6px;border-radius:10px;cursor:pointer;transition:.12s" onmouseover="this.style.background='rgba(58,50,43,.04)'" onmouseout="this.style.background='transparent'">
+      <span style="color:${sevColor[i.severity]};font-size:13px;margin-top:1px">${i.icon}</span>
+      <span style="font-size:12px;line-height:1.5;color:var(--ink)">${i.text}</span>
+    </div>`).join('');
+}
+function toggleNotifPanel(){
+  const p=document.getElementById('notif-panel');
+  p.style.display=p.style.display==='none'?'block':'none';
+}
+document.addEventListener('click',(e)=>{
+  const panel=document.getElementById('notif-panel'),btn=document.getElementById('bell-btn');
+  if(panel&&panel.style.display==='block'&&!panel.contains(e.target)&&!btn.contains(e.target)){
+    panel.style.display='none';
+  }
+});
+function getCurrentSnapshot(){
+  return S.monthlySnapshots[S.monthlySnapshots.length-1];
+}
+function getMetrics(){
+  const active=S.staff.filter(s=>s.status==='active'),fired=S.staff.filter(s=>s.status==='fired');
+  const snap=getCurrentSnapshot();
+  const prevSnap=S.monthlySnapshots[S.monthlySnapshots.length-2]||snap;
+  // Текучесть считается помесячно: уволенные за месяц / средняя списочная численность месяца
+  const avgHeadcountMonth=(snap.headcountActive+prevSnap.headcountActive)/2;
+  const turnoverMonth=avgHeadcountMonth>0?Math.round(snap.firedThisMonth/avgHeadcountMonth*1000)/10:0;
+  // Текучесть YTD — нарастающим итогом с начала года по снимкам
+  const firedYTD=S.monthlySnapshots.reduce((a,m)=>a+m.firedThisMonth,0);
+  const avgHeadcountYTD=S.monthlySnapshots.reduce((a,m)=>a+m.headcountActive,0)/S.monthlySnapshots.length;
+  const turnoverYTD=avgHeadcountYTD>0?Math.round(firedYTD/avgHeadcountYTD*1000)/10:0;
+  // Наполненность — на конец текущего месяца (снимок), не "на сегодня"
+  const fill=snap.headcountPlan>0?Math.round(snap.headcountActive/snap.headcountPlan*1000)/10:100;
+  const fillPrev=prevSnap.headcountPlan>0?Math.round(prevSnap.headcountActive/prevSnap.headcountPlan*1000)/10:100;
+  // ФОТ/Выручка — по снимку месяца
+  const fotPct=snap.revenue>0?Math.round(snap.fotSum/snap.revenue*1000)/10:0;
+  const fotPctPrev=prevSnap.revenue>0?Math.round(prevSnap.fotSum/prevSnap.revenue*1000)/10:0;
+  const avgDays=S.vacancies.length>0?Math.round(S.vacancies.reduce((a,v)=>a+daysSince(v.date),0)/S.vacancies.length):0;
+  const scores=S.enpsData.map(e=>e.score);
+  const prom=scores.filter(s=>s>=9).length,det=scores.filter(s=>s<=6).length;
+  const enps=scores.length>0?Math.round((prom-det)/scores.length*100):0;
+  const monthsPassed=S.monthlySnapshots.length;
+  const turnoverFcst=Math.round(turnoverYTD/monthsPassed*12*10)/10;
+  return{
+    active:active.length,fired:fired.length,total:active.length+fired.length,
+    turnover:turnoverYTD,turnoverMonth,turnoverFcst,
+    fill,fillPrev,fillDelta:Math.round((fill-fillPrev)*10)/10,
+    fotSum:snap.fotSum,fotPct,fotPctPrev,fotDelta:Math.round((fotPct-fotPctPrev)*10)/10,
+    avgDays,enps,planTotal:snap.headcountPlan,
+    revenue:snap.revenue,
+  };
+}
+function getDeptTurnover(){
+  const d={};S.staff.forEach(s=>{if(!d[s.dept])d[s.dept]={a:0,f:0};d[s.dept][s.status==='active'?'a':'f']++;});
+  const r={};Object.entries(d).forEach(([k,v])=>{const t=v.a+v.f;r[k]=t>0?Math.round(v.f/t*1000)/10:0;});return r;
+}
+function topExitReason(){const c={};S.exits.forEach(e=>c[e.reason]=(c[e.reason]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Нет данных';}
+
+function renderDash(){
+  const m=getMetrics();
+  document.getElementById('ai-dash').innerHTML=`Текучесть за июнь — <strong style="color:#9C6B5C">${m.turnoverMonth}%</strong> (помесячный расчёт), накопленным итогом за год — <strong style="color:#9C6B5C">${m.turnover}%</strong>. Прогноз на 31.12 — <strong style="color:#9C6B5C">${m.turnoverFcst}%</strong>. ФОТ/Выручка: <strong style="color:#9C6B5C">${m.fotPct}%</strong> ${m.fotPct>22?'(выше плана 22%)':'(в плане)'}. Открытых вакансий: <strong>${S.vacancies.length}</strong>.`;
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="neu"><div class="line"></div><div class="mc-lbl">Скорость закрытия</div><div class="mc-num">${m.avgDays}<span class="mc-unit"> дн</span></div><div class="mc-d" style="color:${m.avgDays<=21?'#71765F':'#A06255'}">${m.avgDays<=21?'в норме':'выше нормы'}</div></div>
+    <div class="neu accent"><div class="line"></div><div class="mc-lbl">Текучесть за месяц</div><div class="mc-num" style="color:#A06255">${m.turnoverMonth}<span class="mc-unit">%</span></div><div class="mc-d" style="color:#A06255">${getCurrentSnapshot().firedThisMonth} чел за июнь</div></div>
+    <div class="neu accent"><div class="line"></div><div class="mc-lbl">Прогноз к декабрю</div><div class="mc-num" style="color:#9C6B5C">${m.turnoverFcst}<span class="mc-unit">%</span></div><div class="mc-d" style="color:#9C6B5C">от YTD ${m.turnover}%</div></div>
+    <div class="neu"><div class="line sg"></div><div class="mc-lbl">Наполненность штата</div><div class="mc-num" style="color:#71765F">${m.fill}<span class="mc-unit">%</span></div><div class="mc-d" style="color:${m.fillDelta>=0?'#71765F':'#A06255'}">${m.fillDelta>=0?'+':''}${m.fillDelta} п.п. к маю</div></div>
+    <div class="neu accent"><div class="line"></div><div class="mc-lbl">ФОТ / Выручка</div><div class="mc-num" style="color:#9C6B5C">${m.fotPct}<span class="mc-unit">%</span></div><div class="mc-d" style="color:#9C6B5C">план 22%</div></div>
+    <div class="neu"><div class="line sg"></div><div class="mc-lbl">eNPS</div><div class="mc-num" style="color:#71765F">${m.enps>0?'+':''}${m.enps}</div><div class="mc-d" style="color:#71765F">${S.enpsData.length} ответов</div></div>`;
+  const vacSorted=[...S.vacancies].sort((a,b)=>daysSince(b.date)-daysSince(a.date)).slice(0,5);
+  document.querySelector('#dash-vac-tbl tbody').innerHTML=vacSorted.map(v=>`<tr><td><strong>${v.name}</strong></td><td style="font-weight:600;color:${daysSince(v.date)>45?'#A06255':'inherit'}">${daysSince(v.date)}</td><td><span class="pill p-gy">${v.status}</span></td></tr>`).join('');
+  const dt=getDeptTurnover();
+  document.querySelector('#dash-risk-tbl tbody').innerHTML=Object.entries(dt).map(([d,p])=>`<tr><td>${d}</td><td style="font-weight:600;color:${p>=20?'#A06255':p>=12?'#9C6B5C':'#71765F'}">${p}%</td><td><span class="pill ${p>=20?'p-rd':p>=12?'p-tc':'p-sg'}">${p>=20?'Высокий':p>=12?'Средний':'Низкий'}</span></td></tr>`).join('');
+  const turnHist=S.monthlySnapshots.map((s,i)=>{
+    const prev=S.monthlySnapshots[i-1]||s;
+    const avg=(s.headcountActive+prev.headcountActive)/2;
+    return avg>0?Math.round(s.firedThisMonth/avg*1000)/10:0;
+  });
+  const fcstLabels=['Июл*','Авг*','Сен*','Окт*','Ноя*','Дек*'];
+  const lastVal=turnHist[turnHist.length-1];
+  const fcstVals=Array(6).fill(null).map((_,i)=>+(lastVal+(m.turnoverFcst-m.turnover)/6*(i+1)).toFixed(1));
+  makeChart('c-turnover',{type:'line',data:{labels:[...S.monthlySnapshots.map(s=>monthLabel(s.month)),...fcstLabels],datasets:[
+    {label:'Факт за месяц',data:[...turnHist,...Array(6).fill(null)],borderColor:'#B58C7E',backgroundColor:'rgba(181,140,126,.08)',borderWidth:2,tension:.35,fill:true,pointRadius:3},
+    {label:'Прогноз',data:[...Array(turnHist.length-1).fill(null),lastVal,...fcstVals],borderColor:'#9C6B5C',borderDash:[5,4],borderWidth:2,tension:.3,fill:false,pointRadius:2}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:10,font:{size:11}}}},scales:{y:{min:0,suggestedMax:6,ticks:{callback:v=>v+'%',font:{size:11}}}}}});
+}
+
+function renderStaff(){
+  const active=S.staff.filter(s=>s.status==='active');
+  document.getElementById('staff-count').textContent=active.length;
+  const cities=[...new Set(active.map(s=>extractCity(s.object||s.dept||'')).filter(Boolean))].sort();
+  const depts=[...new Set(active.map(s=>s.dept).filter(Boolean))].sort();
+  const objects=[...new Set(active.map(s=>s.object).filter(Boolean))].sort();
+  const cityFilter=document.getElementById('filter-city');
+  const deptFilter=document.getElementById('filter-dept');
+  const objFilter=document.getElementById('filter-object');
+  const curCity=cityFilter.value,curDept=deptFilter.value,curObj=objFilter.value;
+  cityFilter.innerHTML='<option value="">Все города</option>'+cities.map(c=>`<option${c===curCity?' selected':''}>${c}</option>`).join('');
+  cityFilter.style.display=cities.length?'':'none';
+  deptFilter.innerHTML='<option value="">Все подразделения</option>'+depts.map(d=>{const cnt=active.filter(s=>s.dept===d).length;return`<option${d===curDept?' selected':''}>${d} (${cnt})</option>`;}).join('');
+  objFilter.innerHTML='<option value="">Все объекты</option>'+objects.map(o=>`<option${o===curObj?' selected':''}>${o}</option>`).join('');
+  objFilter.style.display=objects.length?'':'none';
+  renderStaffCards();
+}
+function extractCity(str){
+  if(!str) return '';
+  if(/Челябинск|ЧЛБ/i.test(str)) return 'Челябинск';
+  if(/Екатеринбург|ЕКБ/i.test(str)) return 'Екатеринбург';
+  if(/Тюмень|Тюм|ТМН/i.test(str)) return 'Тюмень';
+  if(/Нижний Тагил|\bНТ\b/i.test(str)) return 'Нижний Тагил';
+  if(/Санкт-Петербург|СПб|Питер/i.test(str)) return 'Санкт-Петербург';
+  return '';
+}
+let staffShowAll=false;
+function resetStaffFilters(){
+  document.getElementById('staff-search').value='';
+  document.getElementById('filter-city').value='';
+  document.getElementById('filter-dept').value='';
+  document.getElementById('filter-object').value='';
+  staffShowAll=false;
+  renderStaffCards();
+}
+function showAllStaff(){
+  staffShowAll=true;
+  renderStaffCards();
+}
+function renderStaffCards(){
+  const search=(document.getElementById('staff-search')?.value||'').toLowerCase().trim();
+  const filterDeptRaw=document.getElementById('filter-dept').value;
+  const filterDept=filterDeptRaw.replace(/\s*\(\d+\)$/,'');
+  const filterCity=document.getElementById('filter-city')?.value||'';
+  const filterObj=document.getElementById('filter-object')?.value||'';
+  const hasFilter=search||filterDept||filterCity||filterObj;
+  const list=S.staff.filter(s=>{
+    if(s.status!=='active') return false;
+    if(search && !s.name.toLowerCase().includes(search) && !(s.role||'').toLowerCase().includes(search)) return false;
+    if(filterDept && s.dept!==filterDept) return false;
+    if(filterCity && extractCity(s.object||s.dept||'')!==filterCity) return false;
+    if(filterObj && s.object!==filterObj) return false;
+    return true;
+  });
+  // Показываем всех без лимита
+  const displayList=list;
+  const enpsMap={};S.enpsData.forEach(e=>enpsMap[e.staffId]=e.score);
+  document.getElementById('staff-grid').innerHTML=displayList.map(s=>{
+    const col=deptPalette[s.dept]||'#8a7d6e';
+    const enps=enpsMap[s.id];
+    const months=Math.round(daysSince(s.date)/30);
+    return`<div class="staff-card">
+      <div class="staff-ava" style="background:${col};width:32px;height:32px;font-size:10.5px;flex-shrink:0">${s.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;font-size:12px;line-height:1.3;cursor:pointer" onclick="openEditStaff('${s.id}')">${s.name}</div>
+        <div style="font-size:10px;color:var(--ink-soft);margin:2px 0 7px;line-height:1.4">${s.role||'—'}</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px">
+          ${s.dept?`<span class="pill p-gy" style="font-size:8.5px">${s.dept}</span>`:''}
+          ${s.object?`<span class="pill p-gy" style="font-size:8.5px">📍${s.object.split(' ')[0]}</span>`:''}
+          <span class="pill p-gy" style="font-size:8.5px">${months} мес</span>
+          ${enps!=null?`<span class="pill ${enps>=9?'p-sg':enps>=7?'p-tc':'p-rd'}" style="font-size:8.5px">eNPS ${enps}</span>`:''}
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn btn-sm" style="font-size:9px;padding:3px 8px" onclick="openEditStaff('${s.id}')">✎ Изменить</button>
+          <button class="btn btn-sm" style="font-size:9px;padding:3px 8px" onclick="openIprForStaff('${s.id}')">ИПР</button>
+          <button class="btn btn-sm" style="font-size:9px;padding:3px 8px;color:#A06255" onclick="fireEmployee('${s.id}')">Уволить</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  const moreBtn=document.getElementById('staff-show-more');
+  if(moreBtn) moreBtn.style.display='none';
+  if(displayList.length===0){
+    document.getElementById('staff-grid').innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--ink-soft)">Сотрудников не найдено${search?' по запросу «'+search+'»':''} — <button class="btn btn-sm" onclick="resetStaffFilters()" style="margin-left:8px">Сбросить фильтры</button></div>`;
+  }
+}
+function exportStaffCsv(){
+  const search=(document.getElementById('staff-search')?.value||'').toLowerCase().trim();
+  const filterDeptRaw=document.getElementById('filter-dept').value;
+  const filterDept=filterDeptRaw.replace(/\s*\(\d+\)$/,'');
+  const filterCity=document.getElementById('filter-city')?.value||'';
+  const list=S.staff.filter(s=>{
+    if(s.status!=='active') return false;
+    if(search && !s.name.toLowerCase().includes(search)) return false;
+    if(filterDept && s.dept!==filterDept) return false;
+    if(filterCity && extractCity(s.object||s.dept||'')!==filterCity) return false;
+    return true;
+  });
+  const rows=[['ФИО','Должность','Подразделение','Объект','Дата трудоустройства','Стаж (мес)','Руководитель']];
+  list.forEach(s=>rows.push([s.name,s.role||'',s.dept||'',s.object||'',s.date||'',Math.round(daysSince(s.date)/30),s.manager||'']));
+  const csv='\uFEFF'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`сотрудники-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();URL.revokeObjectURL(url);
+  notify(`✓ Выгружено ${list.length} сотрудников`);
+}
+function openIprForStaff(id){
+  const deptSel=document.getElementById('ipr-dept-filter');
+  if(deptSel) deptSel.dataset.filled='';
+  document.getElementById('ipr-staff-search').value='';
+  populateIprStaffSelect();
+  document.getElementById('ipr-staff').value=id;
+  openModal('m-ipr');
+}
+// ============================================================
+//  ИМПОРТ СОТРУДНИКОВ ИЗ CSV
+// ============================================================
+let importedRows = [];
+const DEPT_OPTIONS = ['IT','Продажи','Производство','Финансы','HR','Административный','Маркетинг'];
+
+function downloadImportTemplate(){
+  const csv = 'Имя,Должность,Отдел,Дата найма,Зарплата,Руководитель\nАнна Иванова,Менеджер по продажам,Продажи,2024-03-15,90000,Петрова М.\nИван Петров,Java Developer,IT,2023-08-01,180000,Сидорова К.\n';
+  const blob = new Blob(['\ufeff'+csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'hrdeck-шаблон-сотрудников.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function parseCsv(text){
+  // Простой CSV-парсер: поддерживает запятую и точку с запятой как разделитель, кавычки для полей с запятыми
+  const delimiter = text.split('\n')[0].includes(';') ? ';' : ',';
+  const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+  const parseLine = (line) => {
+    const out = []; let cur = ''; let inQuotes = false;
+    for(let i=0;i<line.length;i++){
+      const ch = line[i];
+      if(ch === '"'){ inQuotes = !inQuotes; continue; }
+      if(ch === delimiter && !inQuotes){ out.push(cur.trim()); cur = ''; continue; }
+      cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  };
+  const header = parseLine(lines[0]).map(h => h.toLowerCase().trim());
+  // Распознаём формат: либо простой шаблон HRdeck, либо реестр штатного расписания (ФИО, Статус, Тип подразделения, Должность, Основной объект, Дата приёма...)
+  const colMap = {
+    name: header.findIndex(h => /^фио$|имя.?фамилия|^имя$|name/.test(h)),
+    role: header.findIndex(h => /должность|позиция|role|title/.test(h)),
+    dept: header.findIndex(h => /тип подразделени|^отдел$|департамент|dept|department/.test(h)),
+    object: header.findIndex(h => /основной объект|объект|филиал|точка/.test(h)),
+    status: header.findIndex(h => /^статус$|status/.test(h)),
+    dateHire: header.findIndex(h => /дата приём|дата приема|дата найма|hire.?date|^дата$/.test(h)),
+    dateFired: header.findIndex(h => /дата увольнен|fired.?date/.test(h)),
+    firedReason: header.findIndex(h => /причина увольнен|fired.?reason/.test(h)),
+    sal: header.findIndex(h => /зарплат|оклад|salary/.test(h)),
+    manager: header.findIndex(h => /руководитель|менеджер\b|manager/.test(h)),
+  };
+  return lines.slice(1).map(line => {
+    const cells = parseLine(line);
+    const statusRaw = colMap.status>=0 ? (cells[colMap.status]||'').toLowerCase() : '';
+    const isFired = /увол/.test(statusRaw);
+    // Отдел: берём "Тип подразделения" если есть, иначе пробуем "Основной объект" как запасной вариант
+    let dept = colMap.dept>=0 ? cells[colMap.dept] : '';
+    if(!dept && colMap.object>=0) dept = cells[colMap.object];
+    return {
+      name: colMap.name>=0 ? cells[colMap.name] : '',
+      role: colMap.role>=0 ? cells[colMap.role] : '',
+      dept: dept || '',
+      object: colMap.object>=0 ? cells[colMap.object] : '',
+      date: colMap.dateHire>=0 ? normalizeDate(cells[colMap.dateHire]) : '',
+      firedDate: colMap.dateFired>=0 ? normalizeDate(cells[colMap.dateFired]) : '',
+      firedReason: colMap.firedReason>=0 ? cells[colMap.firedReason] : '',
+      isFired,
+      sal: colMap.sal>=0 ? (parseFloat((cells[colMap.sal]||'0').replace(/[^\d.]/g,''))||0) : 0,
+      manager: colMap.manager>=0 ? cells[colMap.manager] : '',
+    };
+  });
+}
+function normalizeDate(str){
+  if(!str) return '';
+  str = String(str).trim();
+  if(!str) return '';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(str)) return str; // уже в формате ISO
+  const m1 = str.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})$/); // дд.мм.гггг
+  if(m1) return `${m1[3]}-${m1[2].padStart(2,'0')}-${m1[1].padStart(2,'0')}`;
+  // Excel хранит даты как число дней с 1899-12-30 — если ячейка выгрузилась как чистое число
+  if(/^\d{4,6}(\.\d+)?$/.test(str)){
+    const serial = parseFloat(str);
+    if(serial > 1000 && serial < 100000){
+      const base = new Date(Date.UTC(1899, 11, 30));
+      const d = new Date(base.getTime() + serial * 86400000);
+      return d.toISOString().split('T')[0];
+    }
+  }
+  return '';
+}
+
+function handleImportFile(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try{
+      const rows = parseCsv(ev.target.result);
+      importedRows = rows.map(r => {
+        const errors = [];
+        if(!r.name) errors.push('нет имени');
+        if(!r.role) errors.push('нет должности');
+        // Дата найма не строго обязательна — если отсутствует, подставим текущую дату с пометкой
+        if(!r.date) r.dateGuessed = true;
+        if(!DEPT_OPTIONS.includes(r.dept)) r.deptGuess = true; // отдел не из стандартного списка — подставим как есть
+        return { ...r, errors, valid: errors.length === 0 };
+      });
+      renderImportPreview();
+    }catch(err){
+      notify('⚠ Не удалось прочитать файл: '+err.message);
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function renderImportPreview(){
+  document.getElementById('import-step1').style.display = 'none';
+  document.getElementById('import-step2').style.display = 'block';
+  document.getElementById('import-count').textContent = importedRows.length;
+  document.querySelector('#import-preview-tbl tbody').innerHTML = importedRows.map(r => `
+    <tr>
+      <td>${r.name||'—'}</td>
+      <td>${r.role||'—'}</td>
+      <td>${r.dept||'—'}${r.deptGuess?' <span class="pill p-gd" style="font-size:9px">новый отдел</span>':''}</td>
+      <td>${r.date||'—'}${r.dateGuessed?' <span class="pill p-gd" style="font-size:9px">по умолчанию: сегодня</span>':''}</td>
+      <td>${r.isFired?'<span class="pill p-rd">Уволен</span>':'<span class="pill p-sg">Активен</span>'}</td>
+      <td>${r.valid?'<span class="pill p-sg">Готово</span>':'<span class="pill p-rd">'+r.errors.join(', ')+'</span>'}</td>
+    </tr>`).join('');
+  const invalidCount = importedRows.filter(r => !r.valid).length;
+  const guessedCount = importedRows.filter(r => r.dateGuessed).length;
+  document.getElementById('import-errors').innerHTML =
+    (invalidCount > 0 ? `⚠ ${invalidCount} строк(и) содержат ошибки и будут пропущены при загрузке.<br>` : '') +
+    (guessedCount > 0 ? `ℹ ${guessedCount} строк(и) без даты найма — будет подставлена сегодняшняя дата, поправите позже в карточке.` : '');
+  document.getElementById('import-confirm-btn').textContent = `Загрузить ${importedRows.filter(r=>r.valid).length} сотрудников в базу`;
+}
+
+function resetImport(){
+  importedRows = [];
+  document.getElementById('import-step1').style.display = 'block';
+  document.getElementById('import-step2').style.display = 'none';
+  document.getElementById('import-step3').style.display = 'none';
+  document.getElementById('import-file').value = '';
+}
+
+async function confirmImport(){
+  const valid = importedRows.filter(r => r.valid);
+  const btn = document.getElementById('import-confirm-btn');
+  btn.disabled = true; btn.textContent = 'Загружаем...';
+  let success = 0, failed = 0;
+  const today = new Date().toISOString().split('T')[0];
+  // Автоматически регистрируем новые отделы, которых ещё нет в списке команд
+  const newDepts = [...new Set(valid.map(r => r.dept).filter(d => d && !S.workspaces.find(w => w.name === d)))];
+  newDepts.forEach(d => S.workspaces.push({id: Date.now() + Math.random(), name: d, lead: ''}));
+  for(const r of valid){
+    try{
+      const hireDate = r.date || today;
+      const empPayload={ name: r.name, role: r.role, department: r.dept, manager: r.manager, hire_date: hireDate, salary: r.sal, potential: 3, performance: 3 };
+      let created;
+      try{ created=await api.createEmployee(empPayload); }
+      catch(err){
+        if(/department|manager/.test(err.message)){
+          const { department, manager: _m, ...minimal } = empPayload;
+          created=await api.createEmployee(minimal);
+        } else { throw err; }
+      }
+      const staffEntry = {id:created.id,name:created.name,role:created.role,dept:created.department||r.dept||'Не указан',object:r.object||'',date:created.hire_date,sal:created.salary,manager:created.manager||r.manager,status:'active',pot:3,eff:3};
+      if(r.isFired){
+        try{
+          await api.fireEmployee(created.id, r.firedReason || 'Не указана');
+          staffEntry.status='fired';
+          staffEntry.firedDate=r.firedDate||today;
+          staffEntry.firedReason=r.firedReason||'Не указана';
+        }catch(fireErr){ console.error('Could not mark as fired:', r.name, fireErr.message); }
+      }
+      S.staff.push(staffEntry);
+      success++;
+    }catch(err){ failed++; console.error('Import row failed:', r.name, err.message); }
+  }
+  document.getElementById('import-step2').style.display = 'none';
+  document.getElementById('import-step3').style.display = 'block';
+  document.getElementById('import-result-title').textContent = failed === 0 ? 'Импорт завершён успешно' : 'Импорт завершён с ошибками';
+  document.getElementById('import-result-sub').innerHTML = `Загружено: ${success} сотрудников.${failed?` Не удалось загрузить: ${failed}.`:''}${newDepts.length?`<br>Автоматически создано ${newDepts.length} новых отделов (${newDepts.join(', ')}) — переименовать можно в разделе «Команда и доступы».`:''}`;
+  importedRows = [];
+}
+
+function openEditStaff(id){
+  const s=S.staff.find(x=>x.id===id);if(!s)return;
+  document.getElementById('es-id').value=s.id;
+  document.getElementById('es-name').value=s.name;
+  document.getElementById('es-role').value=s.role||'';
+  document.getElementById('es-dept').value=s.dept||'';
+  document.getElementById('es-object').value=s.object||'';
+  document.getElementById('es-date').value=s.date||'';
+  document.getElementById('es-sal').value=s.sal||'';
+  document.getElementById('es-sal-unofficial').value=s.salUnofficial||'';
+  document.getElementById('es-manager').value=s.manager||'';
+  document.getElementById('es-pot').value=s.pot||3;
+  document.getElementById('es-eff').value=s.eff||3;
+  document.getElementById('es-offer-status').textContent='';
+  document.getElementById('es-offer-link').innerHTML=s.offerName?`<span style="color:#71765F">📎 ${s.offerName} — прикреплён</span>`:'';
+  // Автодополнение
+  const depts=[...new Set(S.staff.map(x=>x.dept).filter(Boolean))].sort();
+  document.getElementById('es-dept-list').innerHTML=depts.map(d=>`<option value="${d}">`).join('');
+  const roles=[...new Set(S.staff.map(x=>x.role).filter(Boolean))].sort();
+  document.getElementById('es-role-list').innerHTML=roles.map(r=>`<option value="${r}">`).join('');
+  const objects=[...new Set(S.staff.map(x=>x.object).filter(Boolean))].sort();
+  document.getElementById('es-obj-list').innerHTML=objects.map(o=>`<option value="${o}">`).join('');
+  openModal('m-edit-staff');
+}
+function handleOfferUpload(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  if(file.size>5*1024*1024){notify('⚠ Файл слишком большой (максимум 5 МБ)');return;}
+  const reader=new FileReader();
+  reader.onload=(ev)=>{
+    const id=document.getElementById('es-id').value;
+    const s=S.staff.find(x=>x.id===id);
+    if(s){
+      s.offerData=ev.target.result; // base64 — только в памяти браузера
+      s.offerName=file.name;
+      document.getElementById('es-offer-status').textContent='✓ '+file.name;
+      document.getElementById('es-offer-link').innerHTML=`<span style="color:#71765F">📎 ${file.name} — будет сохранён при сохранении карточки</span>`;
+    }
+  };
+  reader.readAsDataURL(file);
+}
+async function saveEditStaff(){
+  const id=document.getElementById('es-id').value;
+  const s=S.staff.find(x=>x.id===id);if(!s)return;
+  const dept=document.getElementById('es-dept').value.trim();
+  const manager=document.getElementById('es-manager').value.trim();
+  const object=document.getElementById('es-object').value.trim();
+  const salUnofficial=+document.getElementById('es-sal-unofficial').value||0;
+  const payload={
+    name:document.getElementById('es-name').value.trim(),
+    role:document.getElementById('es-role').value.trim(),
+    department:dept,
+    manager:manager,
+    hire_date:document.getElementById('es-date').value,
+    salary:+document.getElementById('es-sal').value||0,
+    potential:+document.getElementById('es-pot').value,
+    performance:+document.getElementById('es-eff').value,
+  };
+  if(!payload.name||!payload.role||!payload.hire_date){notify('Заполните обязательные поля');return;}
+  try{
+    let updated, migrationMissing=false;
+    try{
+      updated=await api.updateEmployee(id,payload);
+    }catch(err){
+      if(/department|manager/.test(err.message)){
+        const { department, manager: _m, ...payloadMinimal } = payload;
+        updated=await api.updateEmployee(id,payloadMinimal);
+        migrationMissing=true;
+      } else { throw err; }
+    }
+    s.name=updated.name;s.role=updated.role;s.dept=migrationMissing?dept:(updated.department||dept);
+    s.date=updated.hire_date;s.sal=updated.salary;s.pot=updated.potential;s.eff=updated.performance;
+    s.manager=migrationMissing?manager:(updated.manager||manager);
+    s.object=object; // объект сохраняется только локально (нет колонки в БД пока)
+    s.salUnofficial=salUnofficial; // неофициальная часть — только локально, в базу не пишем намеренно
+    closeModal('m-edit-staff');
+    notify(migrationMissing
+      ? '⚠ Отдел/руководитель сохранены только локально — выполните миграцию базы данных'
+      : '✓ Карточка обновлена в базе данных');
+    renderStaff();
+  }catch(err){ notify('⚠ Ошибка сохранения: '+err.message); }
+}
+
+async function addStaff(){
+  const name=document.getElementById('s-name').value.trim(),role=document.getElementById('s-role').value.trim(),date=document.getElementById('s-date').value;
+  if(!name||!role||!date){notify('Заполните обязательные поля');return;}
+  const dept=document.getElementById('s-dept').value;
+  const manager=document.getElementById('s-manager').value.trim();
+  const payload={name,role,department:dept,manager,hire_date:date,salary:+document.getElementById('s-sal').value||0,potential:+document.getElementById('s-pot').value||3,performance:+document.getElementById('s-eff').value||3};
+  try{
+    let created;
+    try{ created=await api.createEmployee(payload); }
+    catch(err){
+      if(/department|manager/.test(err.message)){
+        const { department, manager: _m, ...payloadMinimal } = payload;
+        created=await api.createEmployee(payloadMinimal);
+      } else { throw err; }
+    }
+    S.staff.push({id:created.id,name:created.name,role:created.role,dept:created.department||dept,date:created.hire_date,sal:created.salary,manager:created.manager||manager,status:'active',pot:created.potential,eff:created.performance});
+    closeModal('m-staff');['s-name','s-role','s-date','s-sal','s-manager'].forEach(i=>document.getElementById(i).value='');
+    notify(`✓ ${name} добавлен в базу данных`);renderStaff();populateSelects();
+  }catch(err){ notify('⚠ Ошибка сохранения: '+err.message); }
+}
+async function fireEmployee(id){
+  const s=S.staff.find(x=>x.id===id);if(!s||!confirm(`Отметить ${s.name} как уволенного?`))return;
+  try{
+    await api.fireEmployee(id,'Не указана');
+    s.status='fired';s.firedDate=new Date().toISOString().split('T')[0];s.firedReason='Не указана';
+    notify(`✓ ${s.name} уволен в базе данных. Проведите exit-интервью.`);renderStaff();updateBadges();
+  }catch(err){ notify('⚠ Ошибка: '+err.message); }
+}
+
+function renderVac(){
+  document.getElementById('vac-count').textContent=S.vacancies.length;
+  const m=getMetrics();
+  document.getElementById('vac-metrics').innerHTML=`
+    <div class="neu"><div class="mc-lbl">Вакансий открыто</div><div class="mc-num">${S.vacancies.length}</div></div>
+    <div class="neu"><div class="mc-lbl">Ср. срок, дней</div><div class="mc-num">${m.avgDays}</div></div>
+    <div class="neu accent"><div class="mc-lbl">Просрочены (>30 дн)</div><div class="mc-num" style="color:#A06255">${S.vacancies.filter(v=>daysSince(v.date)>30).length}</div></div>
+    <div class="neu"><div class="mc-lbl">Наполненность</div><div class="mc-num" style="color:#71765F">${m.fill}<span class="mc-unit">%</span></div></div>`;
+  const pc={Критичный:'p-rd',Высокий:'p-tc',Средний:'p-gy',Стандартный:'p-gy'};
+  document.querySelector('#vac-tbl tbody').innerHTML=S.vacancies.map(v=>{
+    const days=daysSince(v.date),pct=Math.min(100,Math.round(days/45*100));
+    return`<tr><td><strong>${v.name}</strong>${v.count>1?` ×${v.count}`:''}</td><td>${v.dept}</td><td><span class="pill ${pc[v.prio]}">${v.prio}</span></td>
+    <td><strong style="color:${days>45?'#A06255':'inherit'}">${days}</strong></td>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:80px"><div class="bar" style="width:${pct}%;background:${days>45?'#A06255':'#9C6B5C'}"></div></div>${pct}%</div></td>
+    <td>${v.rec}</td>
+    <td><select style="font-size:11px;padding:4px 8px;border:none;background:var(--base);box-shadow:inset 2px 2px 5px var(--sd),inset -2px -2px 5px var(--sl);border-radius:8px" onchange="changeVacStatus(${v.id},this.value)">
+    ${['Сбор резюме','Скрининг','Тест. задание','Интервью 1','Интервью 2','Финальное интервью','Оффер направлен','Закрыта'].map(s=>`<option${v.status===s?' selected':''}>${s}</option>`).join('')}</select></td>
+    <td><button class="btn btn-sm" style="font-size:10px;color:#A06255" onclick="removeVac(${v.id})">✕</button></td></tr>`;
+  }).join('');
+  populateRecruiterSelect();
+}
+function changeVacStatus(id,val){
+  const v=S.vacancies.find(x=>x.id===id);if(!v)return;
+  if(val==='Закрыта'){if(confirm('Закрыть вакансию?')){S.vacancies=S.vacancies.filter(x=>x.id!==id);notify('✓ Закрыта');renderVac();}return;}
+  v.status=val;notify(`✓ ${val}`);renderVac();
+}
+function removeVac(id){if(confirm('Удалить?')){S.vacancies=S.vacancies.filter(x=>x.id!==id);notify('✓ Удалено');renderVac();}}
+async function addVac(){
+  const name=document.getElementById('v-name').value.trim();if(!name){notify('Укажите название');return;}
+  const payload={title:name,headcount:+document.getElementById('v-count').value||1,priority:{'Критичный':'critical','Высокий':'high','Средний':'medium','Стандартный':'standard'}[document.getElementById('v-prio').value]||'medium',opened_date:document.getElementById('v-date').value||new Date().toISOString().split('T')[0],status:'open'};
+  try{
+    const created=await api.createVacancy(payload);
+    S.vacancies.push({id:created.id,name:created.title,dept:document.getElementById('v-dept').value,count:created.headcount,prio:document.getElementById('v-prio').value,rec:document.getElementById('v-rec').value,date:created.opened_date,status:'Сбор резюме'});
+    closeModal('m-vac');notify('✓ Вакансия сохранена в базе данных');renderVac();
+  }catch(err){ notify('⚠ Ошибка сохранения: '+err.message); }
+}
+
+const KSTAGES=[{id:'screening',label:'Скрининг'},{id:'test',label:'Тест. задание'},{id:'interview1',label:'Интервью 1'},{id:'interview2',label:'Интервью 2'},{id:'offer',label:'Оффер'}];
+function populateRecruiterSelect(){
+  const sel=document.getElementById('recruiter-vac-select');
+  sel.innerHTML=S.vacancies.map(v=>`<option value="${v.id}">${v.name}</option>`).join('');
+}
+function renderRecruiter(){
+  populateRecruiterSelect();
+  const board=document.getElementById('kanban-board');
+  board.innerHTML=KSTAGES.map(st=>`
+    <div class="kcol" data-stage="${st.id}" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="dropCard(event,'${st.id}')">
+      <div class="kcol-t">${st.label} <span id="kcount-${st.id}"></span></div>
+      <div id="kcards-${st.id}"></div>
+    </div>`).join('');
+  renderKanbanCards();
+}
+function renderKanbanCards(){
+  KSTAGES.forEach(st=>{
+    const cards=S.candidates.filter(c=>c.stage===st.id);
+    document.getElementById('kcount-'+st.id).textContent=`(${cards.length})`;
+    document.getElementById('kcards-'+st.id).innerHTML=cards.map(c=>`
+      <div class="kcard" draggable="true" data-id="${c.id}" ondragstart="dragCard(event,${c.id})">
+        <div class="kcard-name">${c.name}</div>
+        <div class="kcard-meta">${c.meta}</div>
+      </div>`).join('');
+  });
+}
+let draggedId=null;
+function dragCard(e,id){draggedId=id;e.target.classList.add('drag');}
+function dropCard(e,stage){
+  e.preventDefault();
+  document.querySelectorAll('.kcol').forEach(k=>k.classList.remove('dragover'));
+  const c=S.candidates.find(x=>x.id===draggedId);
+  if(c){c.stage=stage;notify(`✓ ${c.name} → ${KSTAGES.find(s=>s.id===stage).label}`);}
+  renderKanbanCards();
+}
+
+function renderTurn(){
+  const m=getMetrics();
+  const fired=S.staff.filter(s=>s.status==='fired');
+  const avgTenure=fired.length>0?Math.round(fired.reduce((a,s)=>a+daysSince(s.date),0)/fired.length/30):0;
+  document.getElementById('ai-turn').innerHTML=`Текучесть за последний месяц (помесячный расчёт) — <strong style="color:#A06255">${m.turnoverMonth}%</strong>. Накопленным итогом с начала года — <strong style="color:#A06255">${m.turnover}%</strong>. Прогноз к декабрю — <strong style="color:#9C6B5C">${m.turnoverFcst}%</strong>. Главная причина: <strong>${topExitReason()}</strong>.`;
+  document.getElementById('turn-metrics').innerHTML=`
+    <div class="neu accent"><div class="mc-lbl">Текучесть за месяц</div><div class="mc-num" style="color:#A06255">${m.turnoverMonth}<span class="mc-unit">%</span></div><div class="mc-d">${getCurrentSnapshot().firedThisMonth} чел</div></div>
+    <div class="neu accent"><div class="mc-lbl">Текучесть YTD</div><div class="mc-num" style="color:#A06255">${m.turnover}<span class="mc-unit">%</span></div><div class="mc-d">накопленным итогом</div></div>
+    <div class="neu accent"><div class="mc-lbl">Прогноз к дек</div><div class="mc-num" style="color:#9C6B5C">${m.turnoverFcst}<span class="mc-unit">%</span></div></div>
+    <div class="neu"><div class="mc-lbl">Ср. стаж при уходе</div><div class="mc-num">${avgTenure}<span class="mc-unit"> мес</span></div></div>`;
+  // П.7 — подсказка откуда данные
+  document.querySelector('#fired-tbl thead tr').innerHTML=`
+    <th>Сотрудник</th><th>Должность</th><th>Подразделение</th>
+    <th>Дата увольнения <span style="cursor:help;color:#B58C7E" title="Дата берётся из карточки сотрудника (кнопка Уволить). Нажмите на дату чтобы отредактировать">ℹ</span></th>
+    <th>Причина <span style="cursor:help;color:#B58C7E" title="Причина указывается при нажатии кнопки Уволить в карточке сотрудника">ℹ</span></th>
+    <th>Exit-интервью</th>`;
+  document.querySelector('#fired-tbl tbody').innerHTML=fired.map(s=>`<tr>
+    <td><strong>${s.name}</strong></td>
+    <td>${s.role||'—'}</td>
+    <td>${s.dept||'—'}</td>
+    <td><input type="date" value="${s.firedDate||''}" style="border:none;background:transparent;font-family:inherit;font-size:12px;cursor:pointer;color:var(--ink)" onchange="editFiredDate('${s.id}',this.value)" title="Нажмите чтобы изменить дату"></td>
+    <td>${s.firedReason||'—'}</td>
+    <td>${S.exits.find(e=>e.staffId===s.id)?'<span class="pill p-sg">Проведено</span>':'<span class="pill p-rd">Нет</span>'}</td>
+  </tr>`).join('');
+  const enpsMap={};S.enpsData.forEach(e=>enpsMap[e.staffId]=e.score);
+  const riskList=S.staff.filter(s=>s.status==='active'&&daysSince(s.date)>270&&daysSince(s.date)<900);
+  // П.8 — подсказка по зоне риска
+  document.querySelector('#risk-tbl thead tr').innerHTML=`
+    <th>Сотрудник</th>
+    <th>Стаж</th>
+    <th>eNPS <span style="cursor:help;color:#B58C7E" title="Оценка из последнего eNPS-опроса сотрудника. Нет оценки — считается нейтральным (5/10)">ℹ</span></th>
+    <th>Риск <span style="cursor:help;color:#B58C7E" title="Формула: стаж 9–30 месяцев (пик увольнений по статистике) + низкий eNPS = высокий риск. Расчёт: 85 - eNPS×5 + поправка на стаж">ℹ</span></th>
+    <th>Рекомендация</th>`;
+  document.querySelector('#risk-tbl tbody').innerHTML=riskList.map(s=>{
+    const enps=enpsMap[s.id],months=Math.round(daysSince(s.date)/30);
+    const rp=Math.min(95,Math.max(20,85-(enps??5)*5+(months<18?10:0)));
+    return`<tr><td><strong>${s.name}</strong></td><td>${months} мес</td><td>${enps!=null?enps+'/10':'— (нет данных)'}</td><td><span class="pill ${rp>=70?'p-rd':rp>=50?'p-tc':'p-sg'}">${rp>=70?'Высокий':rp>=50?'Средний':'Низкий'} ${rp}%</span></td><td style="font-size:11px">${rp>=70?'1-on-1 + ревью зарплаты':'Карьерный разговор'}</td></tr>`;
+  }).join('');
+  const dt=getDeptTurnover();
+  makeChart('c-dept',{type:'bar',data:{labels:Object.keys(dt),datasets:[{data:Object.values(dt),backgroundColor:Object.values(dt).map(v=>v>=20?'#A06255':v>=12?'#B58C7E':'#71765F'),borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+'%',font:{size:11}}}}}});
+  const rc={};S.exits.forEach(e=>rc[e.reason]=(rc[e.reason]||0)+1);
+  makeChart('c-reasons',{type:'doughnut',data:{labels:Object.keys(rc),datasets:[{data:Object.values(rc),backgroundColor:['#3A322B','#9C6B5C','#B58C7E','#71765F','#A8AD9A'],borderWidth:2,borderColor:'#F0EBE3'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:11}}}}}});
+}
+function editFiredDate(id,newDate){
+  const s=S.staff.find(x=>x.id===id);if(!s)return;
+  s.firedDate=newDate;
+  notify('✓ Дата увольнения обновлена');
+}
+
+function renderFot(){
+  const m=getMetrics();
+  document.getElementById('ai-fot').innerHTML=`ФОТ/Выручка: <strong style="color:#9C6B5C">${m.fotPct}%</strong> ${m.fotPct>22?`превышение плана на ${Math.round((m.fotPct-22)*10)/10} п.п.`:'в коридоре плана.'}`;
+  document.getElementById('fot-metrics').innerHTML=`
+    <div class="neu accent"><div class="mc-lbl">ФОТ / Выручка</div><div class="mc-num" style="color:#9C6B5C">${m.fotPct}<span class="mc-unit">%</span></div><div class="mc-d">план 22%</div></div>
+    <div class="neu"><div class="mc-lbl">Суммарный ФОТ</div><div class="mc-num">${Math.round(m.fotSum/1e6*10)/10}<span class="mc-unit">М ₽</span></div></div>
+    <div class="neu"><div class="mc-lbl">Выручка</div><div class="mc-num" style="color:#71765F">${Math.round(m.revenue/1e6*10)/10}<span class="mc-unit">М ₽</span></div></div>
+    <div class="neu"><div class="mc-lbl">Сверхплановые расходы</div><div class="mc-num">${m.fotPct>22?Math.round((m.fotPct-22)/100*m.revenue/1e6*10)/10:0}<span class="mc-unit">М ₽</span></div></div>`;
+  document.getElementById('inp-rev').value=m.revenue;
+  document.getElementById('fot-result').innerHTML=`ФОТ: <strong>${fmtMoney(m.fotSum)}</strong> / Выручка: <strong>${fmtMoney(m.revenue)}</strong> = <strong style="color:${m.fotPct>22?'#A06255':'#71765F'}">${m.fotPct}%</strong>`;
+  const depts={};S.staff.filter(s=>s.status==='active').forEach(s=>{if(!depts[s.dept])depts[s.dept]=0;depts[s.dept]+=(s.sal||0);});
+  const totalFot=Object.values(depts).reduce((a,b)=>a+b,0)||1;
+  document.querySelector('#fot-tbl tbody').innerHTML=Object.entries(depts).sort((a,b)=>b[1]-a[1]).map(([d,v])=>{
+    const pct=Math.round(v/totalFot*1000)/10,dp=Math.round(v/m.revenue*1000)/10;
+    return`<tr><td><strong>${d}</strong></td><td>${S.staff.filter(s=>s.status==='active'&&s.dept===d).length}</td><td>${fmtMoney(v)}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar-wrap" style="width:70px"><div class="bar" style="width:${pct}%;background:#71765F"></div></div>${pct}%</div></td><td><span class="pill ${dp>25?'p-rd':dp>20?'p-tc':'p-sg'}">${dp}%</span></td></tr>`;
+  }).join('');
+  const fotHist=S.monthlySnapshots.map(s=>s.revenue>0?Math.round(s.fotSum/s.revenue*1000)/10:0);
+  makeChart('c-fot',{type:'line',data:{labels:S.monthlySnapshots.map(s=>monthLabel(s.month)),datasets:[{label:'Факт %',data:fotHist,borderColor:'#B58C7E',borderWidth:2,tension:.3,fill:false,pointRadius:3},{label:'План 22%',data:S.monthlySnapshots.map(()=>22),borderColor:'#71765F',borderDash:[5,4],borderWidth:1.5,fill:false,pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:10,font:{size:11}}}},scales:{y:{min:19,suggestedMax:25,ticks:{callback:v=>v+'%',font:{size:11}}}}}});
+}
+function monthLabel(ym){
+  const names=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+  const [,m]=ym.split('-');return names[+m-1];
+}
+function calcFot(){
+  const snap=getCurrentSnapshot();
+  snap.revenue=+document.getElementById('inp-rev').value||1;
+  const m=getMetrics();
+  document.getElementById('fot-result').innerHTML=`ФОТ: <strong>${fmtMoney(m.fotSum)}</strong> / Выручка: <strong>${fmtMoney(m.revenue)}</strong> = <strong style="color:${m.fotPct>22?'#A06255':'#71765F'}">${m.fotPct}%</strong>`;
+}
+
+const EXIT_Q=[
+  {cat:'Причина ухода',q:'Что повлияло на решение покинуть компанию?',hint:'Открытый вопрос. Не перебивайте.'},
+  {cat:'Карьерный рост',q:'Чувствовали ли вы возможности для роста?',hint:'Уточните темп и направление развития.'},
+  {cat:'Менеджмент',q:'Как бы вы описали отношения с руководителем?',hint:'Нейтральная формулировка.'},
+  {cat:'Компенсация',q:'Считали ли вы своё вознаграждение справедливым?',hint:'Не просите цифры нового работодателя.'},
+  {cat:'Культура',q:'Что нравилось и не нравилось в культуре?',hint:'Уходящий говорит честнее.'},
+];
+function renderExit(){
+  document.querySelector('#exit-tbl tbody').innerHTML=S.exits.map(e=>`<tr>
+    <td><strong>${e.name}</strong></td>
+    <td>${fmtDate(e.date)}</td>
+    <td>${e.reason}</td>
+    <td style="color:${e.nps<=3?'#A06255':e.nps>=9?'#71765F':'#9C6B5C'};font-weight:600">${e.nps}/10</td>
+    <td><span class="pill ${e.returnWill==='Да, при условиях'?'p-sg':e.returnWill==='Возможно'?'p-tc':'p-rd'}">${e.returnWill}</span></td>
+    <td style="display:flex;gap:5px">
+      <button class="btn btn-sm" style="font-size:9px;padding:3px 8px" onclick="viewExit('${e.id}')">Открыть</button>
+      <button class="btn btn-sm" style="font-size:9px;padding:3px 8px;color:#A06255" onclick="deleteExit('${e.id}')" title="Удалить (при задвоении)">✕</button>
+    </td>
+  </tr>`).join('');
+  document.getElementById('exit-q-list').innerHTML=EXIT_Q.map((q,i)=>`<div class="eq"><div class="eq-n">Вопрос ${i+1} · ${q.cat}</div><div class="eq-q">${q.q}</div><div class="eq-hint">💡 ${q.hint}</div></div>`).join('');
+  populateExitModal();
+}
+function deleteExit(id){
+  if(!confirm('Удалить это exit-интервью?')) return;
+  S.exits=S.exits.filter(e=>e.id!=id);
+  notify('✓ Удалено');renderExit();
+}
+function populateExitModal(){
+  const fired=S.staff.filter(s=>s.status==='fired');
+  document.getElementById('ei-staff').innerHTML='<option value="">— выберите —</option>'+fired.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('ei-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('ei-questions').innerHTML=EXIT_Q.map((q,i)=>`<div class="eq"><div class="eq-n">Вопрос ${i+1} · ${q.cat}</div><div class="eq-q">${q.q}</div><div class="eq-hint">💡 ${q.hint}</div><div class="eq-ans"><textarea id="ei-ans-${i}"></textarea></div></div>`).join('');
+  document.getElementById('ei-nps-btns').innerHTML=Array.from({length:11},(_,i)=>`<button type="button" class="enps-btn" onclick="selNps('ei-nps','ei-nps-btns',${i})">${i}</button>`).join('');
+}
+function selNps(inp,wrap,val){document.getElementById(inp).value=val;document.querySelectorAll(`#${wrap} .enps-btn`).forEach((b,i)=>{b.className='enps-btn'+(i===val?(val>=9?' sel-sg':val>=7?' sel-tc':' sel-rd'):'');});}
+async function saveExit(){
+  const staffId=document.getElementById('ei-staff').value;if(!staffId){notify('Выберите сотрудника');return;}
+  const s=S.staff.find(x=>x.id===staffId),nps=document.getElementById('ei-nps').value;
+  if(!nps){notify('Укажите NPS');return;}
+  const answers={};EXIT_Q.forEach((q,i)=>{const v=document.getElementById('ei-ans-'+i).value.trim();if(v)answers[q.cat]=v;});
+  const fileInput=document.getElementById('ei-file');
+  const fileName=fileInput.files[0]?.name||null;
+  const payload={employee_id:staffId,interview_date:document.getElementById('ei-date').value,main_reason:document.getElementById('ei-reason').value,nps:+nps,return_willingness:document.getElementById('ei-return').value,answers};
+  try{
+    const created=await api.createExitInterview(payload);
+    S.exits.push({id:created.id,staffId,name:s.name,role:s.role,date:created.interview_date,reason:created.main_reason,nps:created.nps,returnWill:created.return_willingness,answers:created.answers,fileName});
+    closeModal('m-exit');notify('✓ Exit-интервью сохранено'+( fileName?` (файл: ${fileName})` : ''));renderExit();
+  }catch(err){ notify('⚠ Ошибка сохранения: '+err.message); }
+}
+function viewExit(id){
+  const e=S.exits.find(x=>x.id==id);if(!e)return;
+  document.getElementById('exit-view-content').innerHTML=`<h2>${e.name}</h2><p style="color:var(--ink-soft);font-size:12px;margin-bottom:16px">${e.role} · ${fmtDate(e.date)}</p>
+  ${e.fileName?`<div style="margin-bottom:14px;padding:10px 13px;background:rgba(113,118,95,.08);border-radius:8px;font-size:12px">📎 Прикреплён файл: <strong>${e.fileName}</strong></div>`:''}
+  ${Object.entries(e.answers||{}).map(([c,a])=>`<div style="margin-bottom:12px"><div style="font-size:9px;text-transform:uppercase;color:#9C6B5C;font-weight:700;margin-bottom:4px">${c}</div><div style="font-size:13px;background:rgba(58,50,43,.03);padding:11px 13px;border-radius:8px">${a}</div></div>`).join('')}`;
+  openModal('m-exit-view');
+}
+function renderExitCharts(){
+  const rc={},nb={Промоутеры:0,Нейтральные:0,Критики:0};
+  S.exits.forEach(e=>{rc[e.reason]=(rc[e.reason]||0)+1;if(e.nps>=9)nb.Промоутеры++;else if(e.nps>=7)nb.Нейтральные++;else nb.Критики++;});
+  makeChart('c-exit-r',{type:'bar',indexAxis:'y',data:{labels:Object.keys(rc),datasets:[{data:Object.values(rc),backgroundColor:'#71765F',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+  makeChart('c-exit-nps',{type:'doughnut',data:{labels:Object.keys(nb),datasets:[{data:Object.values(nb),backgroundColor:['#71765F','#B58C7E','#A06255'],borderWidth:2,borderColor:'#F0EBE3'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:11}}}}}});
+}
+
+const ENPS_DRIVER_Q=[
+  {key:'mission',cat:'Миссия и смысл',q:'Я понимаю, как моя работа влияет на цели компании.',hint:'Связь с миссией — предиктор дискреционных усилий (Deloitte, Gallup Q12).'},
+  {key:'manager',cat:'Менеджмент',q:'Мой руководитель даёт обратную связь, которая помогает мне расти.',hint:'Качество фидбэка от менеджера — один из топ-3 драйверов вовлечённости.'},
+  {key:'recognition',cat:'Признание',q:'Мой вклад замечают и ценят в компании.',hint:'Отсутствие признания — частая скрытая причина демотивации.'},
+  {key:'growth',cat:'Карьерный рост',q:'Я вижу понятный путь развития в этой компании.',hint:'Главный фактор ухода по статистике exit-интервью — отсутствие роста.'},
+  {key:'compensation',cat:'Оплата труда',q:'Моё текущее вознаграждение соответствует рынку и моему вкладу.',hint:'Воспринимаемая справедливость оплаты — один из ключевых предикторов eNPS наравне с ростом и менеджментом.'},
+  {key:'culture',cat:'Культура и принадлежность',q:'Я чувствую психологическую безопасность — могу говорить честно без последствий.',hint:'Психологическая безопасность — предиктор высокоэффективных команд (Google Aristotle).'},
+  {key:'workload',cat:'Нагрузка и ресурсы',q:'Моя текущая нагрузка является устойчивой в долгосрочной перспективе.',hint:'Хронический оверворк — ведущий предиктор выгорания и текучести.'},
+];
+function renderEnps(){
+  document.getElementById('enps-link-area').innerHTML=S.enpsSurveys.length?S.enpsSurveys.map(s=>`
+    <div class="neu" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+      <div><div style="font-weight:600;font-size:13px;margin-bottom:4px">${s.name}</div><div class="link-box"><code>hrdeck.app/s/${s.token}</code></div></div>
+      <div style="text-align:right"><div style="font-size:11px;color:var(--ink-soft)">Ответов</div><div style="font-family:'Lora';font-size:20px;font-weight:600">${s.responses}</div></div>
+      <button class="btn btn-sm" onclick="simulateResponse('${s.token}')">+ Тест-ответ</button>
+    </div>`).join(''):'';
+  const scores=S.enpsData.map(e=>e.score);
+  const prom=scores.filter(s=>s>=9).length,neu=scores.filter(s=>s>=7&&s<=8).length,det=scores.filter(s=>s<=6).length;
+  const enps=scores.length>0?Math.round((prom-det)/scores.length*100):0;
+  document.getElementById('enps-metrics').innerHTML=`
+    <div class="neu accent"><div class="mc-lbl">eNPS</div><div class="mc-num" style="color:#9C6B5C">${enps>0?'+':''}${enps}</div><div class="mc-d">норма: &gt;30</div></div>
+    <div class="neu"><div class="mc-lbl">Промоутеры (9–10)</div><div class="mc-num" style="color:#71765F">${prom}</div></div>
+    <div class="neu"><div class="mc-lbl">Нейтральные (7–8)</div><div class="mc-num">${neu}</div></div>
+    <div class="neu accent"><div class="mc-lbl">Критики (0–6)</div><div class="mc-num" style="color:#A06255">${det}</div></div>`;
+  document.querySelector('#enps-tbl tbody').innerHTML=S.enpsData.map(e=>`<tr><td>${e.staffName}</td><td>${e.dept}</td><td style="font-weight:600;color:${e.score>=9?'#71765F':e.score>=7?'#9C6B5C':'#A06255'}">${e.score}/10</td><td><span class="pill ${e.score>=9?'p-sg':e.score>=7?'p-tc':'p-rd'}">${e.score>=9?'Промоутер':e.score>=7?'Нейтральный':'Критик'}</span></td><td style="font-size:11px">${e.neg||'—'}</td><td>${fmtDate(e.date)}</td></tr>`).join('');
+  const dist=Array(11).fill(0);S.enpsData.forEach(e=>dist[e.score]++);
+  makeChart('c-enps-dist',{type:'bar',data:{labels:Array.from({length:11},(_,i)=>i.toString()),datasets:[{data:dist,backgroundColor:Array.from({length:11},(_,i)=>i>=9?'#71765F':i>=7?'#B58C7E':'#A06255'),borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+  makeChart('c-enps-dyn',{type:'line',data:{labels:['Q4 2025','Q1 2026','Q2 2026'],datasets:[{data:[28,33,enps],borderColor:'#71765F',backgroundColor:'rgba(113,118,95,.1)',borderWidth:2.5,tension:.4,fill:true,pointRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+  const driverAvg={};
+  ENPS_DRIVER_Q.forEach(d=>{
+    const vals=S.enpsData.filter(e=>e.drivers&&e.drivers[d.key]).map(e=>e.drivers[d.key]);
+    driverAvg[d.cat]=vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10)/10:0;
+  });
+  makeChart('c-drivers',{type:'bar',indexAxis:'y',data:{labels:Object.keys(driverAvg),datasets:[{data:Object.values(driverAvg),backgroundColor:Object.values(driverAvg).map(v=>v>=4?'#71765F':v>=3?'#B58C7E':'#A06255'),borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{min:0,max:5}}}});
+  document.getElementById('enps-q-list').innerHTML=`<div class="eq"><div class="eq-n">Ключевой вопрос · eNPS</div><div class="eq-q">С какой вероятностью вы порекомендуете компанию как место работы друзьям или знакомым? (0–10)</div><div class="eq-hint">💡 Якорный вопрос всей методики, согласно Bain &amp; Company / Reichheld.</div></div>`+
+    ENPS_DRIVER_Q.map((q,i)=>`<div class="eq"><div class="eq-n">Драйвер ${i+1} · ${q.cat}</div><div class="eq-q">${q.q}</div><div class="eq-hint">💡 ${q.hint}</div></div>`).join('')+
+    `<div class="eq"><div class="eq-n">Открытый вопрос</div><div class="eq-q">Что является главной причиной вашей оценки?</div><div class="eq-hint">💡 Качественный контекст для количественной оценки.</div></div>
+     <div class="eq"><div class="eq-n">Открытый вопрос</div><div class="eq-q">Какое одно изменение убедило бы вас остаться в компании надолго?</div><div class="eq-hint">💡 Прямой вопрос про leverage — указывает на системную проблему.</div></div>`;
+}
+async function createEnpsLink(){
+  const name=document.getElementById('ec-name').value.trim()||'eNPS опрос';
+  const audience=document.getElementById('ec-audience').value;
+  try{
+    const created=await api.createEnpsSurvey({name,audience});
+    S.enpsSurveys.push({name:created.name,token:created.token,responses:0,audience:created.audience});
+    closeModal('m-enps-create');notify('✓ Ссылка создана: '+created.public_url);renderEnps();
+  }catch(err){ notify('⚠ Ошибка: '+err.message); }
+}
+function simulateResponse(token){
+  const survey=S.enpsSurveys.find(s=>s.token===token);
+  document.getElementById('fill-score').value='';
+  document.getElementById('fill-btns').innerHTML=Array.from({length:11},(_,i)=>`<button type="button" class="enps-btn" onclick="selNps('fill-score','fill-btns',${i})">${i}</button>`).join('');
+  document.getElementById('fill-pos').value='';document.getElementById('fill-neg').value='';
+  document.getElementById('fill-driver-questions').innerHTML=ENPS_DRIVER_Q.map(d=>`
+    <div class="fg"><label>${d.cat}</label>
+      <div style="font-size:12px;margin-bottom:6px">${d.q}</div>
+      <div style="display:flex;gap:6px">${[1,2,3,4,5].map(v=>`<button type="button" class="enps-btn" style="width:32px;height:32px;font-size:11px" onclick="selDriver('${d.key}',${v},this)">${v}</button>`).join('')}</div>
+    </div>`).join('');
+  window.__currentSurvey=survey;window.__currentDrivers={};
+  openModal('m-enps-fill');
+}
+function selDriver(key,val,el){
+  window.__currentDrivers[key]=val;
+  el.parentElement.querySelectorAll('.enps-btn').forEach(b=>b.classList.remove('sel-tc'));
+  el.classList.add('sel-tc');
+}
+function submitFillDemo(){
+  const score=document.getElementById('fill-score').value;
+  if(score===''){notify('Выберите оценку');return;}
+  const survey=window.__currentSurvey;
+  if(survey)survey.responses++;
+  S.enpsData.push({id:Date.now(),staffId:null,staffName:'Анонимный ответ',dept:survey?survey.audience:'—',score:+score,pos:document.getElementById('fill-pos').value,neg:document.getElementById('fill-neg').value,date:new Date().toISOString().split('T')[0],drivers:window.__currentDrivers||{}});
+  closeModal('m-enps-fill');notify('✓ Ответ получен в HRdeck');renderEnps();
+}
+
+function renderOrgchart(){
+  const active=S.staff.filter(s=>s.status==='active');
+  // Строим дерево из поля "manager" (имя руководителя) — связываем по совпадению имени с другим сотрудником
+  const byManager={};
+  let topLevel=[];
+  active.forEach(s=>{
+    const mgrName=(s.manager||'').trim();
+    const mgr=mgrName?active.find(m=>m.name===mgrName||m.name.startsWith(mgrName)):null;
+    if(mgr && mgr.id!==s.id){
+      if(!byManager[mgr.id])byManager[mgr.id]=[];
+      byManager[mgr.id].push(s);
+    } else {
+      topLevel.push(s);
+    }
+  });
+  // Если совсем нет данных о руководителях — группируем по отделу как верхний уровень
+  if(topLevel.length===active.length && active.length>0){
+    const depts=[...new Set(active.map(s=>s.dept).filter(Boolean))];
+    document.getElementById('orgchart-wrap').innerHTML=`
+      <div class="ai" style="margin-bottom:16px"><div class="ai-tag">ℹ Подсказка</div>В карточках сотрудников пока не заполнено поле «Руководитель» — структура показана плоско по отделам. Заполните поле «Руководитель» в карточке (✎ Изменить), указав точное имя другого сотрудника — дерево соберётся автоматически.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center">
+        ${depts.map(d=>{
+          const people=active.filter(s=>s.dept===d);
+          return`<div class="neu" style="padding:16px;min-width:200px">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:10px;font-weight:600">${d} (${people.length})</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              ${people.map(s=>`<span class="pill p-gy" style="font-size:10px;cursor:pointer" onclick="openEditStaff('${s.id}')">${s.name}</span>`).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    return;
+  }
+  function renderLevel(person){
+    const kids=byManager[person.id]||[];
+    return`<div style="display:flex;flex-direction:column;align-items:center">
+      <div class="neu org-node" style="padding:10px 14px;min-width:150px;text-align:center;cursor:pointer" onclick="openEditStaff('${person.id}')">
+        <div style="font-size:8.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);margin-bottom:3px">${person.role||'—'}</div>
+        <div style="font-weight:600;font-size:11.5px">${person.name}</div>
+        ${person.dept?`<div style="font-size:8.5px;color:var(--ink-soft);margin-top:3px">${person.dept}</div>`:''}
+      </div>
+      ${kids.length?`<div style="width:1px;height:16px;background:rgba(58,50,43,.15)"></div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">${kids.map(k=>renderLevel(k)).join('')}</div>`:''}
+    </div>`;
+  }
+  document.getElementById('orgchart-wrap').innerHTML=`
+    <div style="font-size:11px;color:var(--ink-soft);margin-bottom:14px;text-align:center">Структура строится автоматически из поля «Руководитель» в карточках сотрудников. Кликните на карточку, чтобы изменить данные.</div>
+    <div style="min-width:700px;display:flex;gap:24px;flex-wrap:wrap;justify-content:center">${topLevel.map(p=>renderLevel(p)).join('')}</div>`;
+}
+
+function renderSettings(){
+  document.getElementById('team-list').innerHTML=S.team.map(t=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(58,50,43,.06)">
+      <div class="staff-ava" style="width:32px;height:32px;font-size:10px;background:#9C6B5C">${t.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+      <div style="flex:1"><div style="font-size:12.5px;font-weight:500">${t.name}</div><div style="font-size:10.5px;color:var(--ink-soft)">${t.email}</div></div>
+      <span class="pill p-gy">${t.role}</span>
+    </div>`).join('');
+  document.querySelector('#workspace-tbl tbody').innerHTML=S.workspaces.map(w=>{
+    const cnt=S.staff.filter(s=>s.status==='active'&&s.dept===w.name).length;
+    const vacCnt=S.vacancies.filter(v=>v.dept===w.name).length;
+    return`<tr>
+      <td><input value="${w.name}" style="border:none;background:transparent;font-weight:600;font-family:inherit;font-size:12.5px;width:140px" onchange="renameWorkspace(${w.id},this.value)"></td>
+      <td>${cnt}</td>
+      <td><input value="${w.lead}" style="border:none;background:transparent;font-family:inherit;font-size:12.5px;width:130px" onchange="updateWorkspaceLead(${w.id},this.value)"></td>
+      <td>${vacCnt}</td>
+      <td><button class="btn btn-sm" style="font-size:10px;color:#A06255" onclick="removeWorkspace(${w.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+  document.querySelector('#role-edit-tbl tbody').innerHTML=S.staff.filter(s=>s.status==='active').map(s=>`
+    <tr>
+      <td>${s.name}</td>
+      <td><input value="${s.role}" style="border:none;background:transparent;font-family:inherit;font-size:12.5px;width:170px" onchange="updateStaffRole(${s.id},'role',this.value)"></td>
+      <td><select style="border:none;background:transparent;font-family:inherit;font-size:12.5px" onchange="updateStaffRole(${s.id},'dept',this.value)">${S.workspaces.map(w=>`<option${s.dept===w.name?' selected':''}>${w.name}</option>`).join('')}${!S.workspaces.find(w=>w.name===s.dept)?`<option selected>${s.dept}</option>`:''}</select></td>
+      <td></td>
+    </tr>`).join('');
+}
+function renameWorkspace(id,val){
+  const w=S.workspaces.find(x=>x.id===id);if(!w)return;
+  const oldName=w.name;w.name=val.trim()||oldName;
+  S.staff.forEach(s=>{if(s.dept===oldName)s.dept=w.name;});
+  S.vacancies.forEach(v=>{if(v.dept===oldName)v.dept=w.name;});
+  notify('✓ Команда переименована');renderSettings();
+}
+function updateWorkspaceLead(id,val){
+  const w=S.workspaces.find(x=>x.id===id);if(w){w.lead=val;notify('✓ Руководитель обновлён');}
+}
+function removeWorkspace(id){
+  if(confirm('Удалить команду? Сотрудники останутся, но потеряют привязку к команде.')){
+    S.workspaces=S.workspaces.filter(x=>x.id!==id);notify('✓ Команда удалена');renderSettings();
+  }
+}
+async function updateStaffRole(id,field,val){
+  const s=S.staff.find(x=>x.id===id);if(!s)return;
+  const apiField=field==='dept'?'department':field;
+  try{
+    try{
+      await api.updateEmployee(id,{[apiField]:val});
+      notify('✓ Изменения сохранены в базе данных');
+    }catch(err){
+      if(/department/.test(err.message)){
+        notify('⚠ Отдел сохранён только локально — выполните миграцию базы данных');
+      } else { throw err; }
+    }
+    s[field]=val;
+    renderSettings();
+  }catch(err){ notify('⚠ Ошибка сохранения: '+err.message); }
+}
+function addTeamMember(){
+  const name=document.getElementById('tm-name').value.trim();
+  if(!name){notify('Укажите имя');return;}
+  S.team.push({id:Date.now(),name,email:document.getElementById('tm-email').value,role:document.getElementById('tm-role').value});
+  closeModal('m-team-member');notify('✓ Приглашение отправлено');renderSettings();
+}
+function addWorkspace(){
+  const name=document.getElementById('ws-name').value.trim();
+  if(!name){notify('Укажите название');return;}
+  S.workspaces.push({id:Date.now(),name,lead:document.getElementById('ws-lead').value});
+  closeModal('m-workspace');notify('✓ Команда создана');renderSettings();
+}
+
+let iprSC=0;
+function addIprStep(){
+  iprSC++;
+  const d=document.createElement('div');
+  d.style.cssText='display:flex;gap:8px;margin-bottom:8px';
+  d.innerHTML=`<input style="flex:1;padding:8px 12px;border:none;background:var(--base);box-shadow:inset 3px 3px 7px var(--sd),inset -3px -3px 7px var(--sl);border-radius:10px;font-family:inherit;font-size:12px" placeholder="Описание шага" id="ipr-step-${iprSC}"><select style="padding:8px;border:none;background:var(--base);box-shadow:inset 3px 3px 7px var(--sd),inset -3px -3px 7px var(--sl);border-radius:10px;font-family:inherit;font-size:11px" id="ipr-step-s-${iprSC}"><option>Не начато</option><option>В процессе</option><option>Выполнено</option></select>`;
+  document.getElementById('ipr-steps-list').appendChild(d);
+}
+function saveIpr(){
+  const staffId=document.getElementById('ipr-staff').value;if(!staffId){notify('Выберите сотрудника');return;}
+  const s=S.staff.find(x=>x.id===staffId);
+  const steps=[];for(let i=1;i<=iprSC;i++){const el=document.getElementById('ipr-step-'+i);if(el&&el.value.trim())steps.push({text:el.value.trim(),status:document.getElementById('ipr-step-s-'+i).value});}
+  S.iprs.push({id:Date.now(),staffId,staffName:s.name,period:document.getElementById('ipr-period').value,goal:document.getElementById('ipr-goal').value,steps});
+  closeModal('m-ipr');iprSC=0;document.getElementById('ipr-steps-list').innerHTML='';
+  notify('✓ ИПР создан');renderIpr();
+}
+function populateIprStaffSelect(){
+  const deptFilter=document.getElementById('ipr-dept-filter')?.value||'';
+  const search=(document.getElementById('ipr-staff-search')?.value||'').toLowerCase().trim();
+  const active=S.staff.filter(s=>s.status==='active');
+  const filtered=active.filter(s=>(!deptFilter||s.dept===deptFilter)&&(!search||s.name.toLowerCase().includes(search)));
+  document.getElementById('ipr-staff').innerHTML='<option value="">— выберите —</option>'+filtered.map(s=>`<option value="${s.id}">${s.name}${s.dept?' · '+s.dept:''}</option>`).join('');
+  const deptSel=document.getElementById('ipr-dept-filter');
+  if(deptSel && !deptSel.dataset.filled){
+    const depts=[...new Set(active.map(s=>s.dept).filter(Boolean))].sort();
+    deptSel.innerHTML='<option value="">Все отделы</option>'+depts.map(d=>`<option>${d}</option>`).join('');
+    deptSel.dataset.filled='1';
+  }
+}
+function renderIpr(){
+  const done=S.iprs.reduce((a,p)=>a+p.steps.filter(s=>s.status==='Выполнено').length,0);
+  const total=S.iprs.reduce((a,p)=>a+p.steps.length,0);
+  document.getElementById('ipr-metrics').innerHTML=`
+    <div class="neu"><div class="mc-lbl">Активных ИПР</div><div class="mc-num">${S.iprs.length}</div></div>
+    <div class="neu"><div class="mc-lbl">Шагов выполнено</div><div class="mc-num">${done}<span class="mc-unit">/${total}</span></div></div>
+    <div class="neu accent"><div class="mc-lbl">Выполнение</div><div class="mc-num" style="color:#9C6B5C">${total?Math.round(done/total*100):0}<span class="mc-unit">%</span></div></div>`;
+  document.getElementById('ipr-list').innerHTML=S.iprs.map(p=>{
+    const pd=p.steps.filter(s=>s.status==='Выполнено').length,pct=p.steps.length?Math.round(pd/p.steps.length*100):0;
+    return`<div class="ipr-card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+        <div><div style="font-weight:600;font-size:14px">${p.staffName}</div><div style="font-size:11px;color:var(--ink-soft);margin-bottom:5px">${p.period}</div><div style="font-size:13px;color:#9C6B5C">✦ ${p.goal}</div></div>
+        <div style="text-align:right"><div style="font-family:'Lora';font-size:30px;font-weight:600;color:${pct>=80?'#71765F':pct>=50?'#9C6B5C':'var(--ink-soft)'}">${pct}%</div></div>
+      </div>
+      <div class="bar-wrap" style="margin-bottom:14px"><div class="bar" style="width:${pct}%;background:${pct>=80?'#71765F':'#9C6B5C'}"></div></div>
+      ${p.steps.map(st=>`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(58,50,43,.05)">
+        <span>${st.status==='Выполнено'?'✓':st.status==='В процессе'?'◐':'○'}</span>
+        <span style="flex:1;font-size:12px;${st.status==='Выполнено'?'text-decoration:line-through;color:var(--ink-soft)':''}">${st.text}</span>
+        <span class="pill ${st.status==='Выполнено'?'p-sg':st.status==='В процессе'?'p-tc':'p-gy'}">${st.status}</span></div>`).join('')}
+    </div>`;
+  }).join('');
+  const deptSel=document.getElementById('ipr-dept-filter');
+  if(deptSel) deptSel.dataset.filled='';
+  populateIprStaffSelect();
+}
+
+function renderNinebox(){
+  const grid={};for(let p=1;p<=3;p++)for(let e=1;e<=3;e++)grid[`${p}-${e}`]=[];
+  S.staff.filter(s=>s.status==='active').forEach(s=>{
+    const p=s.pot>=4?3:s.pot>=3?2:1,e=s.eff>=4?3:s.eff>=3?2:1;
+    grid[`${p}-${e}`].push(s);
+  });
+  const labels={'1-1':'Проблемные','2-1':'Рабочие лошадки','3-1':'Высокоэффективные','1-2':'Спящие таланты','2-2':'Ключевые игроки','3-2':'Будущие лидеры','1-3':'Низкий потенциал','2-3':'Надёжные специалисты','3-3':'Звёзды'};
+  const colors={'1-1':'#A06255','2-1':'#B58C7E','3-1':'#71765F','1-2':'#B58C7E','2-2':'#9C6B5C','3-2':'#9C6B5C','1-3':'#8a7d6e','2-3':'#8a7d6e','3-3':'#9C6B5C'};
+  const potL=['Низкий потенциал','Средний потенциал','Высокий потенциал'];
+  let html='<div class="neu" style="padding:24px;overflow-x:auto">';
+  html+='<div style="display:flex;gap:4px;padding-left:100px;margin-bottom:5px">';
+  ['Низкая эфф.','Средняя эфф.','Высокая эфф.'].forEach(l=>html+=`<div style="flex:1;text-align:center;font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft)">${l}</div>`);
+  html+='</div>';
+  for(let p=3;p>=1;p--){
+    html+='<div style="display:flex;gap:4px;margin-bottom:4px">';
+    html+=`<div style="width:96px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font-size:9px;color:var(--ink-soft);text-align:right">${potL[p-1]}</div>`;
+    for(let e=1;e<=3;e++){
+      const k=`${p}-${e}`,people=grid[k],c=colors[k];
+      html+=`<div class="neu-inset" style="flex:1;padding:12px;min-height:88px">
+        <div style="font-size:9px;font-weight:600;text-transform:uppercase;color:${c};margin-bottom:6px">${labels[k]}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">${people.map(s=>{
+          const hasIpr=S.iprs.find(ip=>ip.staffId===s.id);
+          return`<span class="pill ${hasIpr?'p-sg':'p-gy'}" style="font-size:10px;cursor:pointer" onclick="goToIprFromBox(${s.id})" title="${hasIpr?'Есть ИПР — нажмите для просмотра':'Нет ИПР — нажмите для создания'}">${s.name.split(' ').map((w,i)=>i===0?w:w[0]+'.').join(' ')}${hasIpr?' ✓':' +'}</span>`;
+        }).join('')}</div>
+      </div>`;
+    }
+    html+='</div>';
+  }
+  html+='</div>';
+  const stars=grid['3-3'],probs=grid['1-1'];
+  document.getElementById('ai-9box').innerHTML=`Звёзд: <strong style="color:#9C6B5C">${stars.length}</strong>${stars.length?` — ${stars.map(s=>s.name).join(', ')}`:''}.${probs.length?` Проблемных: <strong style="color:#A06255">${probs.length}</strong> — рекомендую PIP.`:' Проблемных нет.'} Зелёная галочка = есть активный ИПР, плюс = нажмите, чтобы создать.`;
+  document.getElementById('ninebox-wrap').innerHTML=html;
+}
+function goToIprFromBox(staffId){
+  const existing=S.iprs.find(ip=>ip.staffId===staffId);
+  go('ipr',document.querySelector('.ni[onclick*="ipr"]'));
+  if(!existing){
+    setTimeout(()=>{document.getElementById('ipr-staff').value=staffId;openModal('m-ipr');},150);
+  }
+}
+
+function renderCeo(){
+  const m=getMetrics();
+  document.getElementById('ceo-metrics').innerHTML=`
+    <div class="kpi"><div class="kpi-v">${m.active}</div><div class="kpi-l">В штате</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#A06255">${m.turnover}%</div><div class="kpi-l">Текучесть</div></div>
+    <div class="kpi"><div class="kpi-v">${m.avgDays} дн</div><div class="kpi-l">Закрытие вакансий</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#9C6B5C">${m.fotPct}%</div><div class="kpi-l">ФОТ / Выручка</div></div>
+    <div class="kpi"><div class="kpi-v" style="color:#71765F">${m.enps>0?'+':''}${m.enps}</div><div class="kpi-l">eNPS</div></div>`;
+  const risks=[],wins=[],recs=[];
+  if(m.turnover>12)risks.push(`Текучесть ${m.turnover}% выше нормы 12%`);
+  if(m.fotPct>22)risks.push(`ФОТ/Выручка ${m.fotPct}% выше плана 22%`);
+  if(S.vacancies.filter(v=>daysSince(v.date)>30).length)risks.push(`${S.vacancies.filter(v=>daysSince(v.date)>30).length} вакансий открыто >30 дней`);
+  if(m.enps>=30)wins.push(`eNPS ${m.enps>0?'+':''}${m.enps}`);
+  if(S.iprs.length)wins.push(`Запущено ${S.iprs.length} ИПР`);
+  if(S.exits.length)wins.push(`Проведено ${S.exits.length} exit-интервью`);
+  if(m.turnoverFcst>15)recs.push('Retention-беседы с группой риска');
+  recs.push('Квартальный eNPS-опрос');
+  document.getElementById('ceo-blocks').innerHTML=`
+    <div class="block"><div class="block-t" style="color:#A06255">Зоны риска</div><ul style="font-size:12.5px;padding-left:16px">${risks.length?risks.map(r=>`<li style="margin-bottom:5px">${r}</li>`).join(''):'<li>Критических рисков нет</li>'}</ul></div>
+    <div class="block"><div class="block-t" style="color:#71765F">Достижения</div><ul style="font-size:12.5px;padding-left:16px">${wins.length?wins.map(w=>`<li style="margin-bottom:5px">${w}</li>`).join(''):'<li>Нет данных</li>'}</ul></div>
+    <div class="block"><div class="block-t" style="color:#9C6B5C">Рекомендации</div><ul style="font-size:12.5px;padding-left:16px">${recs.map(r=>`<li style="margin-bottom:5px">${r}</li>`).join('')}</ul></div>`;
+  const turnHist=S.monthlySnapshots.map((s,i)=>{
+    const prev=S.monthlySnapshots[i-1]||s;
+    const avg=(s.headcountActive+prev.headcountActive)/2;
+    return avg>0?Math.round(s.firedThisMonth/avg*1000)/10:0;
+  });
+  const fotHist=S.monthlySnapshots.map(s=>s.revenue>0?Math.round(s.fotSum/s.revenue*1000)/10:0);
+  const fillHist=S.monthlySnapshots.map(s=>s.headcountPlan>0?Math.round(s.headcountActive/s.headcountPlan*1000)/10:0);
+  makeChart('c-ceo',{type:'line',data:{labels:S.monthlySnapshots.map(s=>monthLabel(s.month)),datasets:[{label:'Текучесть %/мес',data:turnHist,borderColor:'#A06255',borderWidth:2,tension:.3,fill:false},{label:'ФОТ/Выр %',data:fotHist,borderColor:'#9C6B5C',borderWidth:2,tension:.3,fill:false},{label:'Наполн. %',data:fillHist,borderColor:'#71765F',borderWidth:2,tension:.3,fill:false,yAxisID:'y2'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:10,font:{size:11}}}},scales:{y:{ticks:{callback:v=>v+'%',font:{size:11}}},y2:{position:'right',min:80,max:100,ticks:{callback:v=>v+'%',font:{size:11}},grid:{drawOnChartArea:false}}}}});
+}
+
+function populateSelects(){
+  populateIprStaffSelect();
+}
+
+function exportCeoPdf(){
+  notify('Откроется диалог печати — выберите «Сохранить как PDF»');
+  setTimeout(()=>window.print(),400);
+}
+</script>
+</body>
+</html>

@@ -6,6 +6,8 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
 import { nanoid } from 'nanoid';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
 
 dotenv.config();
 
@@ -699,6 +701,11 @@ async function logAudit(user, action, entityType, entityId, details) {
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', version: '2.0.0', timestamp: new Date().toISOString() });
 });
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+app.use(express.static(__dirname));
+app.get('/', (req, res) => res.sendFile(join(__dirname, 'hrdeck-full.html')));
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => console.log(`HRdeck API v2.0 на порту ${PORT}`));

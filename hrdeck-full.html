@@ -193,6 +193,9 @@ tr:hover td{background:rgba(255,255,255,.03)}
 .auth-form.active{display:block}
 .fg-row{display:flex;gap:12px}
 .fg-row>.fg{flex:1}
+.consent-row{display:flex;align-items:flex-start;gap:10px;margin-top:14px;font-size:11px;color:var(--ink-soft);line-height:1.5}
+.consent-row input[type=checkbox]{margin-top:3px;accent-color:#9C4A5A;min-width:16px}
+.consent-row a{color:#C98A96;text-decoration:underline}
 #onboarding-screen{position:fixed;inset:0;background:#0F0D0B;display:none;align-items:center;justify-content:center;z-index:999;overflow-y:auto}
 #onboarding-screen::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(156,74,90,.12) 0%,transparent 70%);top:-10%;right:-10%;pointer-events:none}
 .ob-box{background:#1E1A17;border-radius:24px;padding:40px 44px;width:520px;border:1px solid var(--card-border);box-shadow:0 24px 80px rgba(0,0,0,.5);position:relative;z-index:1}
@@ -244,7 +247,11 @@ tr:hover td{background:rgba(255,255,255,.03)}
       <div class="fg"><label>Email *</label><input type="email" id="reg-email" placeholder="hr@company.ru"></div>
       <div class="fg"><label>Пароль * <span style="font-weight:400;color:var(--ink-soft)">(мин. 8 символов)</span></label><input type="password" id="reg-password" placeholder="••••••••"></div>
       <div class="fg"><label>Отрасль</label><select id="reg-industry"><option value="">— Выберите —</option><option>Ритейл</option><option>IT / Технологии</option><option>Производство</option><option>Финансы / Банки</option><option>Логистика</option><option>Медицина</option><option>Образование</option><option>HoReCa</option><option>Строительство</option><option>Другое</option></select></div>
-      <button class="login-btn" id="reg-btn" onclick="doRegister()">Создать аккаунт</button>
+      <div class="consent-row">
+        <input type="checkbox" id="reg-consent" onchange="document.getElementById('reg-btn').disabled=!this.checked">
+        <span>Я даю <a href="#" onclick="event.preventDefault();openModal('m-privacy')">согласие на обработку персональных данных</a> в соответствии с Федеральным законом №152-ФЗ «О персональных данных» и принимаю <a href="#" onclick="event.preventDefault();openModal('m-privacy')">политику конфиденциальности</a></span>
+      </div>
+      <button class="login-btn" id="reg-btn" disabled onclick="doRegister()">Создать аккаунт</button>
       <div class="auth-toggle">Уже есть аккаунт? <a onclick="toggleAuth('login')">Войти</a></div>
     </div>
   </div>
@@ -709,6 +716,21 @@ tr:hover td{background:rgba(255,255,255,.03)}
 
 <div class="modal-bg" id="m-exit-view"><div class="modal" style="max-width:660px"><button class="modal-close" onclick="closeModal('m-exit-view')">✕</button><div id="exit-view-content"></div></div></div>
 
+<div class="modal-bg" id="m-privacy"><div class="modal" style="max-width:640px;max-height:80vh;overflow-y:auto"><button class="modal-close" onclick="closeModal('m-privacy')">✕</button>
+<h2>Политика конфиденциальности и согласие на обработку персональных данных</h2>
+<div style="font-size:12px;line-height:1.7;color:var(--ink-soft)">
+<p><strong style="color:var(--ink)">1. Общие положения</strong><br>Настоящая Политика разработана в соответствии с Федеральным законом от 27.07.2006 №152-ФЗ «О персональных данных» и определяет порядок обработки и защиты персональных данных пользователей сервиса HRdeck (далее — Сервис).</p>
+<p><strong style="color:var(--ink)">2. Оператор персональных данных</strong><br>Оператором персональных данных является владелец Сервиса HRdeck.</p>
+<p><strong style="color:var(--ink)">3. Цели обработки</strong><br>Персональные данные обрабатываются в целях:<br>— предоставления доступа к Сервису и его функционалу;<br>— управления учётной записью пользователя;<br>— информирования о новых возможностях, обновлениях и предложениях Сервиса;<br>— улучшения качества Сервиса и разработки новых продуктов;<br>— выполнения требований законодательства РФ.</p>
+<p><strong style="color:var(--ink)">4. Перечень обрабатываемых данных</strong><br>— ФИО;<br>— адрес электронной почты;<br>— наименование компании и должность;<br>— данные об использовании Сервиса (действия, даты входа).</p>
+<p><strong style="color:var(--ink)">5. Правовые основания</strong><br>Обработка осуществляется на основании согласия субъекта персональных данных (п. 1 ч. 1 ст. 6 ФЗ-152), а также в целях исполнения договора (п. 5 ч. 1 ст. 6 ФЗ-152).</p>
+<p><strong style="color:var(--ink)">6. Права субъекта</strong><br>Вы имеете право на доступ, уточнение, блокирование и уничтожение своих персональных данных, а также на отзыв согласия путём направления запроса Оператору.</p>
+<p><strong style="color:var(--ink)">7. Защита данных</strong><br>Оператор принимает необходимые организационные и технические меры для защиты персональных данных от неправомерного или случайного доступа, уничтожения, изменения, блокирования, копирования и распространения.</p>
+<p><strong style="color:var(--ink)">8. Срок хранения</strong><br>Персональные данные хранятся в течение срока действия учётной записи и 3 лет после её удаления, если иное не предусмотрено законодательством РФ.</p>
+</div>
+<div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn btn-primary" onclick="closeModal('m-privacy')">Понятно</button></div>
+</div></div>
+
 <div class="notif" id="notif"></div>
 </div><!-- /app-root -->
 
@@ -721,7 +743,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
 // ============================================================
 const SUPABASE_URL = 'https://eflmxcktdbndvdonwnjn.supabase.co'; // ваш Project URL
 const SUPABASE_ANON_KEY = 'sb_publishable_3k85ImYlUw1o_Bcapsq5vA_jLnm9WoK';
-const API_BASE = 'https://hr-crm-tufp.onrender.com/api';
+const API_BASE = '/api';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentSession = null;
@@ -790,6 +812,11 @@ async function doRegister(){
 
   if(!company || !name || !email || !password){
     errBox.textContent = 'Заполните все обязательные поля';
+    errBox.style.display = 'block';
+    return;
+  }
+  if(!document.getElementById('reg-consent').checked){
+    errBox.textContent = 'Необходимо дать согласие на обработку персональных данных';
     errBox.style.display = 'block';
     return;
   }

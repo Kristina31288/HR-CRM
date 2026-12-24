@@ -186,6 +186,34 @@ tr:hover td{background:rgba(255,255,255,.03)}
 .login-btn{width:100%;padding:11px;margin-top:6px;border-radius:8px;border:none;background:linear-gradient(135deg,#9C4A5A,#7A3345);color:#fff;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer}
 .login-btn:hover{background:linear-gradient(135deg,#B05668,#8A3D50)}
 .login-btn:disabled{opacity:.5;cursor:default}
+.auth-toggle{text-align:center;margin-top:18px;font-size:12px;color:var(--ink-soft)}
+.auth-toggle a{color:#C98A96;cursor:pointer;text-decoration:none}
+.auth-toggle a:hover{text-decoration:underline}
+.auth-form{display:none}
+.auth-form.active{display:block}
+.fg-row{display:flex;gap:12px}
+.fg-row>.fg{flex:1}
+#onboarding-screen{position:fixed;inset:0;background:#0F0D0B;display:none;align-items:center;justify-content:center;z-index:999;overflow-y:auto}
+#onboarding-screen::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(156,74,90,.12) 0%,transparent 70%);top:-10%;right:-10%;pointer-events:none}
+.ob-box{background:#1E1A17;border-radius:24px;padding:40px 44px;width:520px;border:1px solid var(--card-border);box-shadow:0 24px 80px rgba(0,0,0,.5);position:relative;z-index:1}
+.ob-logo{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;text-align:center;margin-bottom:4px;color:#E8E0D6}
+.ob-logo span{font-style:italic;color:#9C4A5A;font-weight:500}
+.ob-sub{font-size:11px;color:var(--ink-soft);text-align:center;margin-bottom:24px;text-transform:uppercase;letter-spacing:.1em}
+.ob-steps{display:flex;gap:8px;margin-bottom:28px}
+.ob-step{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.08);transition:.3s}
+.ob-step.done{background:#5A6B5C}
+.ob-step.active{background:#9C4A5A}
+.ob-section{display:none}
+.ob-section.active{display:block}
+.ob-section h3{font-family:'Cormorant Garamond',serif;font-size:18px;margin-bottom:6px;color:#E8E0D6}
+.ob-section p{font-size:12px;color:var(--ink-soft);margin-bottom:20px}
+.ob-btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.ob-skip{padding:8px 18px;border-radius:8px;border:1px solid var(--card-border);background:transparent;color:var(--ink-soft);font-family:inherit;font-size:12px;cursor:pointer}
+.ob-skip:hover{background:rgba(255,255,255,.04)}
+.ob-welcome{text-align:center;padding:20px 0}
+.ob-welcome .ob-icon{font-size:48px;margin-bottom:16px}
+.ob-welcome h3{font-size:22px;margin-bottom:10px}
+.ob-welcome p{font-size:13px;line-height:1.6;max-width:380px;margin:0 auto 20px}
 #app-root{display:none;width:100%}
 #app-root.flex-active{display:flex}
 </style>
@@ -195,11 +223,67 @@ tr:hover td{background:rgba(255,255,255,.03)}
 <div id="login-screen">
   <div class="login-box">
     <div class="login-logo">HR<span>deck</span></div>
-    <div class="login-sub">Вход в систему</div>
-    <div class="login-err" id="login-error"></div>
-    <div class="fg"><label>Email</label><input type="email" id="login-email" placeholder="hr@kpletneva.ru"></div>
-    <div class="fg"><label>Пароль</label><input type="password" id="login-password" placeholder="••••••••"></div>
-    <button class="login-btn" id="login-btn" onclick="doLogin()">Войти</button>
+
+    <!-- LOGIN FORM -->
+    <div id="auth-login" class="auth-form active">
+      <div class="login-sub">Вход в систему</div>
+      <div class="login-err" id="login-error"></div>
+      <div class="fg"><label>Email</label><input type="email" id="login-email" placeholder="email@company.ru"></div>
+      <div class="fg"><label>Пароль</label><input type="password" id="login-password" placeholder="••••••••"></div>
+      <button class="login-btn" id="login-btn" onclick="doLogin()">Войти</button>
+      <div style="text-align:center;margin:16px 0 6px"><button class="login-btn" style="background:linear-gradient(135deg,#5A6B5C,#3D4E3F)" onclick="demoLogin()">Попробовать демо</button></div>
+      <div class="auth-toggle">Нет аккаунта? <a onclick="toggleAuth('register')">Создать аккаунт</a></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="auth-register" class="auth-form">
+      <div class="login-sub">Регистрация</div>
+      <div class="login-err" id="reg-error"></div>
+      <div class="fg"><label>Название компании *</label><input id="reg-company" placeholder="ООО Мой бизнес"></div>
+      <div class="fg"><label>Ваше имя *</label><input id="reg-name" placeholder="Имя Фамилия"></div>
+      <div class="fg"><label>Email *</label><input type="email" id="reg-email" placeholder="hr@company.ru"></div>
+      <div class="fg"><label>Пароль * <span style="font-weight:400;color:var(--ink-soft)">(мин. 8 символов)</span></label><input type="password" id="reg-password" placeholder="••••••••"></div>
+      <div class="fg"><label>Отрасль</label><select id="reg-industry"><option value="">— Выберите —</option><option>Ритейл</option><option>IT / Технологии</option><option>Производство</option><option>Финансы / Банки</option><option>Логистика</option><option>Медицина</option><option>Образование</option><option>HoReCa</option><option>Строительство</option><option>Другое</option></select></div>
+      <button class="login-btn" id="reg-btn" onclick="doRegister()">Создать аккаунт</button>
+      <div class="auth-toggle">Уже есть аккаунт? <a onclick="toggleAuth('login')">Войти</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ONBOARDING WIZARD -->
+<div id="onboarding-screen">
+  <div class="ob-box">
+    <div class="ob-logo">HR<span>deck</span></div>
+    <div class="ob-sub">Настройка вашего аккаунта</div>
+    <div class="ob-steps"><div class="ob-step active" id="ob-s1"></div><div class="ob-step" id="ob-s2"></div><div class="ob-step" id="ob-s3"></div></div>
+
+    <!-- Step 1: Company details -->
+    <div class="ob-section active" id="ob-step-1">
+      <h3>Расскажите о компании</h3>
+      <p>Эти данные помогут настроить HRdeck под ваши нужды</p>
+      <div class="fg"><label>Отделы <span style="color:var(--ink-soft)">(через запятую)</span></label><input id="ob-departments" placeholder="IT, Продажи, Финансы, HR, Производство"></div>
+      <div class="fg"><label>Города / локации <span style="color:var(--ink-soft)">(через запятую)</span></label><input id="ob-locations" placeholder="Москва, Санкт-Петербург"></div>
+      <div class="ob-btn-row"><button class="login-btn" style="width:auto;padding:10px 28px" onclick="obStep(2)">Далее →</button></div>
+    </div>
+
+    <!-- Step 2: Import or skip -->
+    <div class="ob-section" id="ob-step-2">
+      <h3>Загрузите сотрудников</h3>
+      <p>Вставьте данные из Excel или загрузите позже</p>
+      <div class="fg"><label>Данные сотрудников <span style="color:var(--ink-soft)">(ФИО, должность, отдел — каждый с новой строки)</span></label>
+      <textarea id="ob-employees" style="min-height:120px" placeholder="Иванов Иван, Менеджер, Продажи&#10;Петрова Мария, Разработчик, IT&#10;Сидоров Алексей, Бухгалтер, Финансы"></textarea></div>
+      <div class="ob-btn-row"><button class="ob-skip" onclick="obStep(3)">Пропустить</button><button class="login-btn" style="width:auto;padding:10px 28px" onclick="obImportAndNext()">Импортировать →</button></div>
+    </div>
+
+    <!-- Step 3: Done -->
+    <div class="ob-section" id="ob-step-3">
+      <div class="ob-welcome">
+        <div class="ob-icon">🎉</div>
+        <h3>Добро пожаловать в HRdeck!</h3>
+        <p>Ваш аккаунт настроен. Вы можете начать работу прямо сейчас — добавлять сотрудников, отслеживать метрики и управлять HR-процессами.</p>
+        <button class="login-btn" style="width:auto;padding:12px 36px" onclick="obFinish()">Начать работу</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -680,6 +764,126 @@ async function checkExistingSession(){
     await bootApp();
   }
 }
+
+// ------------------------------------------------------------
+// ПЕРЕКЛЮЧЕНИЕ LOGIN / REGISTER
+// ------------------------------------------------------------
+function toggleAuth(mode){
+  document.getElementById('auth-login').classList.toggle('active', mode === 'login');
+  document.getElementById('auth-register').classList.toggle('active', mode === 'register');
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('reg-error').style.display = 'none';
+}
+
+// ------------------------------------------------------------
+// РЕГИСТРАЦИЯ
+// ------------------------------------------------------------
+async function doRegister(){
+  const company = document.getElementById('reg-company').value.trim();
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const industry = document.getElementById('reg-industry').value;
+  const btn = document.getElementById('reg-btn');
+  const errBox = document.getElementById('reg-error');
+  errBox.style.display = 'none';
+
+  if(!company || !name || !email || !password){
+    errBox.textContent = 'Заполните все обязательные поля';
+    errBox.style.display = 'block';
+    return;
+  }
+  if(password.length < 8){
+    errBox.textContent = 'Пароль должен быть не менее 8 символов';
+    errBox.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true; btn.textContent = 'Создаём аккаунт...';
+  try{
+    const res = await fetch(`${API_BASE}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, name, company_name: company, industry }),
+    });
+    const result = await res.json();
+    if(!res.ok) throw new Error(result.error || 'Ошибка регистрации');
+
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if(error) throw new Error('Аккаунт создан, но автовход не удался. Войдите вручную.');
+    currentSession = data.session;
+
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('onboarding-screen').style.display = 'flex';
+  }catch(e){
+    errBox.textContent = e.message;
+    errBox.style.display = 'block';
+  }
+  btn.disabled = false; btn.textContent = 'Создать аккаунт';
+}
+
+// ------------------------------------------------------------
+// ДЕМО-ВХОД (без пароля, с демо-данными)
+// ------------------------------------------------------------
+function demoLogin(){
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-root').style.display = 'flex';
+  document.getElementById('tb-date').textContent = new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+  updateBadges(); renderDash(); populateSelects();
+  notify('Демо-режим: данные не сохраняются');
+}
+
+// ------------------------------------------------------------
+// ОНБОРДИНГ-ВИЗАРД
+// ------------------------------------------------------------
+function obStep(n){
+  document.querySelectorAll('.ob-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('ob-step-' + n).classList.add('active');
+  for(let i = 1; i <= 3; i++){
+    const el = document.getElementById('ob-s' + i);
+    el.classList.remove('done','active');
+    if(i < n) el.classList.add('done');
+    if(i === n) el.classList.add('active');
+  }
+  apiCall('/onboarding', { method: 'PATCH', body: JSON.stringify({ step: n }) }).catch(() => {});
+}
+
+async function obImportAndNext(){
+  const raw = document.getElementById('ob-employees').value.trim();
+  if(!raw){ obStep(3); return; }
+  const lines = raw.split('\n').filter(l => l.trim());
+  const employees = lines.map(line => {
+    const parts = line.split(',').map(s => s.trim());
+    return { name: parts[0] || '', role: parts[1] || '', department: parts[2] || '', status: 'active', hire_date: new Date().toISOString().slice(0,10) };
+  }).filter(e => e.name);
+
+  if(!employees.length){ obStep(3); return; }
+  try{
+    await apiCall('/import/employees', { method: 'POST', body: JSON.stringify({ employees }) });
+    notify('✓ Импортировано: ' + employees.length + ' сотрудников');
+  }catch(e){
+    notify('⚠ ' + e.message);
+  }
+  obStep(3);
+}
+
+async function obFinish(){
+  document.getElementById('onboarding-screen').style.display = 'none';
+  document.getElementById('app-root').style.display = 'flex';
+  await bootApp();
+}
+
+// Создание отделов и локаций при онбординге (шаг 1 → шаг 2)
+const _obStep = obStep;
+obStep = async function(n){
+  if(n === 2){
+    const depts = document.getElementById('ob-departments').value.split(',').map(s=>s.trim()).filter(Boolean);
+    const locs = document.getElementById('ob-locations').value.split(',').map(s=>s.trim()).filter(Boolean);
+    for(const name of depts){ apiCall('/departments', { method:'POST', body:JSON.stringify({name}) }).catch(()=>{}); }
+    for(const name of locs){ apiCall('/locations', { method:'POST', body:JSON.stringify({name}) }).catch(()=>{}); }
+  }
+  _obStep(n);
+};
 
 // ------------------------------------------------------------
 // API-КЛИЕНТ — обёртка над fetch с авторизацией

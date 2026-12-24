@@ -833,8 +833,8 @@ async function doRegister(){
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password, name, company_name: company, industry }),
     });
-    const result = await res.json();
-    if(!res.ok) throw new Error(result.error || 'Ошибка регистрации');
+    const result = await res.json().catch(() => ({}));
+    if(!res.ok) throw new Error(result.error || 'Ошибка сервера (код ' + res.status + ')');
 
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if(error) throw new Error('Аккаунт создан, но автовход не удался. Войдите вручную.');

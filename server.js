@@ -74,41 +74,52 @@ function pick(obj, keys) {
 // ============================================================
 
 app.post('/api/auth/register', async (req, res) => {
-  const { email, password, name, company_name, industry } = req.body;
-  if (!email || !password || !name || !company_name) {
-    return res.status(400).json({ error: 'Заполните все обязательные поля' });
-  }
-  if (password.length < 8) {
-    return res.status(400).json({ error: 'Пароль должен быть не менее 8 символов' });
-  }
-
-  const { data: authData, error: authErr } = await supabase.auth.admin.createUser({
-    email, password, email_confirm: true,
-  });
-  if (authErr) {
-    if (authErr.message.includes('already')) {
-      return res.status(409).json({ error: 'Пользователь с таким email уже существует' });
+  try {
+    const { email, password, name, company_name, industry } = req.body;
+    if (!email || !password || !name || !company_name) {
+      return res.status(400).json({ error: 'Заполните все обязательные поля' });
     }
-    return res.status(500).json({ error: 'Ошибка регистрации' });
+    if (password.length < 8) {
+      return res.status(400).json({ error: 'Пароль должен быть не менее 8 символов' });
+    }
+
+    const { data: authData, error: authErr } = await supabase.auth.admin.createUser({
+      email, password, email_confirm: true,
+    });
+    if (authErr) {
+      if (authErr.message?.includes('already')) {
+        return res.status(409).json({ error: 'Пользователь с таким email уже существует' });
+      }
+      return res.status(500).json({ error: 'Ошибка регистрации: ' + (authErr.message || 'unknown') });
+    }
+
+    const { data: company, error: compErr } = await supabase
+      .from('companies')
+      .insert({ name: company_name, industry, plan: 'trial', onboarding_step: 1 })
+      .select()
+      .single();
+    if (compErr || !company) {
+      return res.status(500).json({ error: 'Ошибка создания компании: ' + (compErr?.message || 'таблица companies не найдена') });
+    }
+
+    const { data: user, error: userErr } = await supabase
+      .from('users')
+      .insert({
+        company_id: company.id, email, name, role: 'hrd',
+        auth_user_id: authData.user.id, is_owner: true,
+      })
+      .select()
+      .single();
+    if (userErr || !user) {
+      return res.status(500).json({ error: 'Ошибка создания пользователя: ' + (userErr?.message || 'таблица users не найдена') });
+    }
+
+    await logAudit(user, 'company.registered', 'company', company.id, { company_name }).catch(() => {});
+    res.json({ user: { id: user.id, name, email, role: 'hrd' }, company });
+  } catch (e) {
+    console.error('Register error:', e);
+    res.status(500).json({ error: 'Внутренняя ошибка сервера: ' + e.message });
   }
-
-  const { data: company } = await supabase
-    .from('companies')
-    .insert({ name: company_name, industry, plan: 'trial', onboarding_step: 1 })
-    .select()
-    .single();
-
-  const { data: user } = await supabase
-    .from('users')
-    .insert({
-      company_id: company.id, email, name, role: 'hrd',
-      auth_user_id: authData.user.id, is_owner: true,
-    })
-    .select()
-    .single();
-
-  await logAudit(user, 'company.registered', 'company', company.id, { company_name });
-  res.json({ user: { id: user.id, name, email, role: 'hrd' }, company });
 });
 
 app.patch('/api/onboarding', authenticate, requireRole('hrd'), async (req, res) => {

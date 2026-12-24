@@ -94,7 +94,6 @@ app.post('/api/auth/register', async (req, res) => {
     }
 
     const companyRow = { name: company_name };
-    if (industry) companyRow.industry = industry;
     const { data: company, error: compErr } = await supabase
       .from('companies')
       .insert(companyRow)
@@ -105,7 +104,6 @@ app.post('/api/auth/register', async (req, res) => {
     }
 
     const userRow = { company_id: company.id, email, name, role: 'hrd' };
-    if (authData.user?.id) userRow.auth_user_id = authData.user.id;
     const { data: user, error: userErr } = await supabase
       .from('users')
       .insert(userRow)

@@ -93,25 +93,26 @@ app.post('/api/auth/register', async (req, res) => {
       return res.status(500).json({ error: 'Ошибка регистрации: ' + (authErr.message || 'unknown') });
     }
 
+    const companyRow = { name: company_name };
+    if (industry) companyRow.industry = industry;
     const { data: company, error: compErr } = await supabase
       .from('companies')
-      .insert({ name: company_name, industry, plan: 'trial', onboarding_step: 1 })
+      .insert(companyRow)
       .select()
       .single();
     if (compErr || !company) {
-      return res.status(500).json({ error: 'Ошибка создания компании: ' + (compErr?.message || 'таблица companies не найдена') });
+      return res.status(500).json({ error: 'Ошибка создания компании: ' + (compErr?.message || 'нет данных') });
     }
 
+    const userRow = { company_id: company.id, email, name, role: 'hrd' };
+    if (authData.user?.id) userRow.auth_user_id = authData.user.id;
     const { data: user, error: userErr } = await supabase
       .from('users')
-      .insert({
-        company_id: company.id, email, name, role: 'hrd',
-        auth_user_id: authData.user.id, is_owner: true,
-      })
+      .insert(userRow)
       .select()
       .single();
     if (userErr || !user) {
-      return res.status(500).json({ error: 'Ошибка создания пользователя: ' + (userErr?.message || 'таблица users не найдена') });
+      return res.status(500).json({ error: 'Ошибка создания пользователя: ' + (userErr?.message || 'нет данных') });
     }
 
     await logAudit(user, 'company.registered', 'company', company.id, { company_name }).catch(() => {});
